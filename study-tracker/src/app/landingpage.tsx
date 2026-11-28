@@ -227,8 +227,8 @@ export default function ResponsiveStudyTracker() {
                         width={spot.coords.w}
                         height={spot.coords.h}
                         rx="6"
-                        fill={isSelected ? '#1e462b' : '#2d5a3c'}
-                        stroke={isSelected ? '#86efac' : 'transparent'}
+                        fill={isSelected ? '#33894f' : '#2d5a3c'} //2a7342, 33894f
+                        stroke={isSelected ? '#146d32' : 'transparent'} //1e462b
                         strokeWidth={isSelected ? '3' : '0'}
                       />
                       <text
