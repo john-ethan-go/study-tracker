@@ -1,257 +1,239 @@
-
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../authentication/AuthContext";
+import { SPOTS } from "../spotsData";
+
+type Booking = {
+  id: string;
+  spotId: string;
+  seatId: number;
+  studentId: string;
+  studentName: string;
+  createdAt: number;
+  expiresAt: number;
+};
+
+const BOOKINGS_KEY = "study-tracker-demo-bookings";
+const OCCUPIED_SEATS = new Set([2, 5, 9]);
+
+function readBookings(): Booking[] {
+  try {
+    const saved = localStorage.getItem(BOOKINGS_KEY);
+    return saved ? (JSON.parse(saved) as Booking[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function SeatPage() {
-
-  // Seat currently selected for viewing
+  const { user, isLoading } = useAuth();
+  const [spotId, setSpotId] = useState(SPOTS[0].id);
   const [selectedSeat, setSelectedSeat] = useState<number | null>(null);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [durationHours, setDurationHours] = useState(2);
+  const [notice, setNotice] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [now, setNow] = useState(0);
 
-  // Sample seat information
-  const seats = [
-    { id: 1, occupied: false },
-    { id: 2, occupied: true },
-    { id: 3, occupied: false },
-    { id: 4, occupied: false },
-    { id: 5, occupied: true },
-    { id: 6, occupied: false },
-    { id: 7, occupied: false },
-    { id: 8, occupied: false },
-    { id: 9, occupied: true },
-    { id: 10, occupied: false },
-    { id: 11, occupied: false },
-    { id: 12, occupied: false },
-  ];
+  useEffect(() => {
+    const requestedSpot = new URLSearchParams(window.location.search).get("spot");
+    if (requestedSpot && SPOTS.some((spot) => spot.id === requestedSpot)) {
+      setSpotId(requestedSpot);
+    }
 
-  // Count available and occupied seats
-  const availableSeats = seats.filter((seat) => !seat.occupied).length;
-  const occupiedSeats = seats.filter((seat) => seat.occupied).length;
-  
+    const syncBookings = () => {
+      const currentTime = Date.now();
+      const current = readBookings().filter((booking) => booking.expiresAt > currentTime);
+      setBookings(current);
+      setNow(currentTime);
+      setLoaded(true);
+    };
+
+    syncBookings();
+    window.addEventListener("storage", syncBookings);
+    return () => window.removeEventListener("storage", syncBookings);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) localStorage.setItem(BOOKINGS_KEY, JSON.stringify(bookings));
+  }, [bookings, loaded]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const spot = useMemo(
+    () => SPOTS.find((candidate) => candidate.id === spotId) ?? SPOTS[0],
+    [spotId],
+  );
+  const activeBookings = loaded ? bookings.filter((booking) => booking.expiresAt > now) : [];
+  const myBooking = activeBookings.find((booking) => booking.studentId === user?.studentId);
+  const reservedSeatIds = new Set(
+    activeBookings
+      .filter((booking) => booking.spotId === spot.id && booking.studentId !== user?.studentId)
+      .map((booking) => booking.seatId),
+  );
+  const availableCount = Array.from({ length: 12 }, (_, index) => index + 1).filter(
+    (seatId) => !OCCUPIED_SEATS.has(seatId) && !activeBookings.some(
+      (booking) => booking.spotId === spot.id && booking.seatId === seatId,
+    ),
+  ).length;
+
+  function reserveSeat() {
+    if (!user || selectedSeat === null || myBooking) return;
+
+    const unavailable = OCCUPIED_SEATS.has(selectedSeat) || activeBookings.some(
+      (booking) => booking.spotId === spot.id && booking.seatId === selectedSeat,
+    );
+    if (unavailable) {
+      setNotice("That seat is no longer available. Choose another seat.");
+      return;
+    }
+
+    const createdAt = Date.now();
+    const booking: Booking = {
+      id: `${user.studentId}-${createdAt}`,
+      spotId: spot.id,
+      seatId: selectedSeat,
+      studentId: user.studentId,
+      studentName: user.name,
+      createdAt,
+      expiresAt: createdAt + durationHours * 60 * 60 * 1000,
+    };
+
+    setBookings((current) => [...current, booking]);
+    setNow(createdAt);
+    setNotice(`Seat ${selectedSeat} is reserved for you until ${new Date(booking.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
+  }
+
+  function cancelBooking() {
+    if (!myBooking) return;
+    setBookings((current) => current.filter((booking) => booking.id !== myBooking.id));
+    setSelectedSeat(null);
+    setNotice("Your demo reservation has been cancelled.");
+  }
+
+  const seats = Array.from({ length: 12 }, (_, index) => index + 1);
 
   return (
     <main className="min-h-screen bg-[#f5f8f3] p-6 md:p-10">
-
       <div className="mx-auto max-w-5xl">
+        <Link href="/" className="mb-6 inline-block text-sm font-semibold text-green-800 hover:underline">
+          ← Explore campus map
+        </Link>
 
-        {/* Page heading */}
         <div className="mb-8">
-          <p className="text-sm font-semibold uppercase tracking-widest text-green-700">
-            SAIT Study Spaces
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">
-            Find Your Study Spot
-          </h1>
-
-          <p className="mt-2 text-gray-500">
-            Explore seat availability and find a place to study.
-          </p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-green-700">SAIT Study Spaces</p>
+          <h1 className="mt-2 text-3xl font-bold text-gray-900 md:text-4xl">Find your study spot</h1>
+          <p className="mt-2 text-gray-500">Choose an available seat and reserve it for a study session.</p>
         </div>
 
-        {/* Study area information */}
-        <div className="rounded-2xl bg-white p-6 shadow-sm">
-
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-
+        <section className="rounded-2xl bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-gray-500">Currently viewing</p>
-              <h2 className="text-xl font-bold text-gray-900">
-                Stan Grad Centre
-              </h2>
-              <p className="text-sm text-gray-500">
-                Library Study Area
-              </p>
+              <h2 className="text-xl font-bold text-gray-900">{spot.label}</h2>
+              <p className="text-sm text-gray-500">{spot.building} · {spot.name}</p>
             </div>
-
             <span className="w-fit rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
-              {availableSeats} seats available
+              {availableCount} seats available
             </span>
-
           </div>
 
-          {/* Seat statistics */}
-          <div className="mt-8 grid grid-cols-2 gap-4">
-
-            <div className="rounded-xl bg-green-50 p-5">
-              <p className="text-sm text-green-700">Available</p>
-              <p className="mt-1 text-3xl font-bold text-green-800">
-                {availableSeats}
-              </p>
-            </div>
-
-            <div className="rounded-xl bg-red-50 p-5">
-              <p className="text-sm text-red-700">Occupied</p>
-              <p className="mt-1 text-3xl font-bold text-red-800">
-                {occupiedSeats}
-              </p>
-            </div>
-
+          <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Demo reservations are saved in this browser only. They do not sync to Supabase or other devices.
           </div>
 
-          {/* Seat legend */}
-          <div className="mt-8 flex flex-wrap gap-5 text-sm text-gray-600">
-
-            <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded-md bg-green-500"></div>
-              Available
+          {myBooking && (
+            <div className="mt-6 flex flex-col gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold text-blue-900">You have a reservation</p>
+                <p className="text-sm text-blue-800">
+                  {SPOTS.find((candidate) => candidate.id === myBooking.spotId)?.label} · Seat {myBooking.seatId} · until {new Date(myBooking.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                </p>
+              </div>
+              <button type="button" onClick={cancelBooking} className="rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-blue-100">
+                Cancel reservation
+              </button>
             </div>
+          )}
 
-            <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded-md bg-red-500"></div>
-              Occupied
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="h-4 w-4 rounded-md bg-blue-500"></div>
-              Selected
-            </div>
-
+          <div className="mt-8 flex flex-wrap gap-5 text-sm text-gray-600" aria-label="Seat availability legend">
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-md bg-green-500" />Available</span>
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-md bg-red-500" />Occupied</span>
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-md bg-amber-400" />Reserved</span>
+            <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-md bg-blue-500" />Your reservation</span>
           </div>
 
-          
-{/* Seat Layout and Details */}
-<div className="mt-8">
+          <div className="mt-4 rounded-2xl bg-gray-50 p-6">
+            <h2 className="mb-5 text-xl font-bold text-gray-900">Select a seat</h2>
+            <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
+              {seats.map((seatId) => {
+                const isOccupied = OCCUPIED_SEATS.has(seatId);
+                const isMine = myBooking?.spotId === spot.id && myBooking.seatId === seatId;
+                const isReserved = reservedSeatIds.has(seatId);
+                const isUnavailable = isOccupied || isReserved;
+                const isSelected = selectedSeat === seatId;
+                const label = isOccupied ? "Occupied" : isMine ? "Your reservation" : isReserved ? "Reserved" : "Available";
 
-  {selectedSeat === null ? (
+                return (
+                  <button
+                    key={seatId}
+                    type="button"
+                    aria-pressed={isSelected || isMine}
+                    disabled={isUnavailable || isLoading}
+                    onClick={() => { setSelectedSeat(seatId); setNotice(""); }}
+                    className={`rounded-xl border p-4 text-left font-semibold transition ${
+                      isMine ? "border-blue-600 bg-blue-100 text-blue-900" :
+                      isOccupied ? "cursor-not-allowed border-red-200 bg-red-100 text-red-700" :
+                      isReserved ? "cursor-not-allowed border-amber-200 bg-amber-100 text-amber-900" :
+                      isSelected ? "border-blue-600 bg-blue-100 text-blue-900" :
+                      "border-green-200 bg-green-100 text-green-900 hover:bg-green-200"
+                    }`}
+                  >
+                    <span className="block">Seat {seatId}</span>
+                    <span className="mt-1 block text-xs font-medium opacity-80">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-    // Show all seats first
-    <div className="rounded-2xl bg-gray-50 p-6">
+          {selectedSeat !== null && !myBooking && (
+            <div className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">Reserve seat {selectedSeat}</h3>
+                  <p className="mt-1 text-sm text-gray-500">Choose how long you plan to study.</p>
+                </div>
+                <label className="text-sm font-medium text-gray-700">
+                  Duration
+                  <select value={durationHours} onChange={(event) => setDurationHours(Number(event.target.value))} className="mt-1 block rounded-lg border border-gray-300 bg-white px-3 py-2">
+                    <option value={1}>1 hour</option>
+                    <option value={2}>2 hours</option>
+                    <option value={3}>3 hours</option>
+                  </select>
+                </label>
+              </div>
 
-      <h2 className="mb-6 text-xl font-bold text-gray-900">
-        Select a Seat
-      </h2>
+              {user ? (
+                <button type="button" onClick={reserveSeat} className="mt-5 w-full rounded-xl bg-[#1e462b] px-5 py-3 font-semibold text-white hover:bg-[#163520] sm:w-auto">
+                  Confirm reservation
+                </button>
+              ) : (
+                <Link href="/login" className="mt-5 inline-block rounded-xl bg-[#1e462b] px-5 py-3 font-semibold text-white hover:bg-[#163520]">
+                  Sign in to reserve
+                </Link>
+              )}
+            </div>
+          )}
 
-      <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
-
-        {seats.map((seat) => (
-          <button
-            key={seat.id}
-            disabled={seat.occupied}
-            onClick={() => setSelectedSeat(seat.id)}
-            className={`rounded-xl p-5 font-semibold transition
-              ${
-                seat.occupied
-                  ? "bg-red-100 text-red-700 cursor-not-allowed"
-                  : "bg-green-100 text-green-800 hover:bg-green-200"
-              }`}
-          >
-            Seat {seat.id}
-          </button>
-        ))}
-
+          {notice && <p role="status" className="mt-5 rounded-lg bg-green-50 p-4 text-sm font-medium text-green-900">{notice}</p>}
+        </section>
       </div>
-    </div>
-
-  ) : (
-
-    // Show split screen after clicking a seat
-    <div className="grid grid-cols-1 gap-6 rounded-2xl bg-white p-6 shadow-sm md:grid-cols-2">
-
-      {/* Left: Seat Image */}
-      <div>
-
-        <button
-          onClick={() => setSelectedSeat(null)}
-          className="mb-5 text-sm font-semibold text-green-700 hover:text-green-900"
-        >
-          ← Back to all seats
-        </button>
-
-        <h2 className="mb-4 text-2xl font-bold text-gray-900">
-          Seat {selectedSeat}
-        </h2>
-
-        <img
-          src="/seat-photo.jpg"
-          alt="Study seat"
-          className="h-64 w-full rounded-xl object-cover"
-        />
-
-      </div>
-
-      {/* Right: Seat Information */}
-      <div className="flex flex-col justify-center">
-
-        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">
-          Seat Information
-        </p>
-
-        <h3 className="mt-2 text-xl font-bold text-gray-900">
-          Your Study Space
-        </h3>
-
-        <div className="mt-6 space-y-4">
-
-          <div className="rounded-xl bg-gray-50 p-4">
-            <p className="text-sm text-gray-500">Power Outlet</p>
-            <p className="mt-1 font-semibold text-gray-800">
-              {selectedSeat === 1 || selectedSeat === 3 || selectedSeat === 6
-                ? "✓ Available"
-                : "✕ Not Available"}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-gray-50 p-4">
-            <p className="text-sm text-gray-500">Quiet Space</p>
-            <p className="mt-1 font-semibold text-gray-800">
-              {selectedSeat === 1 || selectedSeat === 4 || selectedSeat === 7
-                ? "✓ Yes"
-                : "✕ No"}
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-gray-50 p-4">
-            <p className="text-sm text-gray-500">Seat Type</p>
-            <p className="mt-1 font-semibold text-gray-800">
-              Individual Study Desk
-            </p>
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  )}
-
-</div>
-
-
-          {/* Selected seat information */}
-          <div className="mt-6 rounded-xl border border-gray-100 bg-white p-4">
-
-            {selectedSeat === null ? (
-              <p className="text-sm text-gray-500">
-                Select an available seat to view its details.
-              </p>
-            ) : (
-              <p className="text-sm font-semibold text-blue-700">
-                Seat {selectedSeat} is available to view.
-              </p>
-            )}
-
-          </div>
-
-          {/* QR information */}
-          <div className="mt-6 rounded-xl bg-[#edf5e8] p-5">
-            <h3 className="font-semibold text-gray-900">
-              Ready to study?
-            </h3>
-            <p className="mt-1 text-sm text-gray-600">
-              Seat check-in is handled separately through the campus QR check-in system.
-            </p>
-          </div>
-
-        </div>
-
-        <p className="mt-6 text-center text-xs text-gray-400">
-          Seat availability is displayed for viewing purposes.
-        </p>
-
-      </div>
-
     </main>
   );
 }
