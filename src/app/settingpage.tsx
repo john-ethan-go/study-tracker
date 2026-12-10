@@ -39,6 +39,10 @@ export default function SettingsPage() {
             </div>
 
             <button
+              type="button"
+              role="switch"
+              aria-checked={notifications}
+              aria-label="Toggle seat availability notifications"
               onClick={toggleNotifications}
               className={`w-11 h-6 rounded-full transition relative ${
                 notifications ? "bg-[#1e462b]" : "bg-slate-300"
@@ -50,16 +54,6 @@ export default function SettingsPage() {
                 }`}
               />
             </button>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={notifications}
-              aria-label="Toggle seat availability notifications"
-              onClick={toggleNotifications}
-              className={`w-11 h-6 rounded-full transition relative ${
-                notifications ? "bg-[#1e462b]" : "bg-slate-300"
-              }`}
-            ></button>
           </div>
         </div>
       </main>
