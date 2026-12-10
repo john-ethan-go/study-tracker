@@ -56,6 +56,64 @@ const TREES: [number, number][] = [
   [288, 196], [300, 216], [232, 222],
 ];
 
+const DIRECTIONS_BY_SPOT: Record<string, {
+  path: string;
+  end: { x: number; y: number };
+  minutes: number;
+  steps: string[];
+}> = {
+  "stan-grad": {
+    path: "M168 18 L168 108 L124 108 L124 112 L168 112",
+    end: { x: 168, y: 112 },
+    minutes: 6,
+    steps: [
+      "Leave the SAIT CTrain station and follow the path south to the central road.",
+      "Turn west at the crossing, then follow the south campus path toward Stan Grad Centre.",
+      "Enter the library study area from the north side of the building.",
+    ],
+  },
+  aldred: {
+    path: "M168 18 L168 108 L118 108 L118 77 L115 77",
+    end: { x: 115, y: 77 },
+    minutes: 7,
+    steps: [
+      "Walk south from the station to the central campus road.",
+      "Turn west at the crossing and continue to Aldred Centre.",
+      "The entrance is on the east side of the building.",
+    ],
+  },
+  "senator-burns": {
+    path: "M168 18 L168 108 L112 108 L112 150 L110 150",
+    end: { x: 110, y: 150 },
+    minutes: 8,
+    steps: [
+      "Walk south from the station to the central campus road.",
+      "Turn west and follow the path to the south-west campus crossing.",
+      "Continue south to the Senator Burns Building entrance.",
+    ],
+  },
+  "johnson-cobbe": {
+    path: "M168 18 L168 108 L212 108 L212 172 L215 172",
+    end: { x: 215, y: 172 },
+    minutes: 7,
+    steps: [
+      "Walk south from the station to the central campus road.",
+      "Turn east and follow the path to the south-east crossing.",
+      "Continue a short distance south to the Johnson-Cobbe entrance.",
+    ],
+  },
+  "john-ware": {
+    path: "M168 18 L168 32 L250 32 L250 40",
+    end: { x: 250, y: 40 },
+    minutes: 5,
+    steps: [
+      "Leave the station heading south-east toward the north campus path.",
+      "Follow the path east, then turn south at John Ware.",
+      "Enter at the north side of the building.",
+    ],
+  },
+};
+
 export default function ResponsiveStudyTracker() {
   const router = useRouter();
   const [filter, setFilter] = useState<FilterType>("all");
@@ -108,6 +166,7 @@ export default function ResponsiveStudyTracker() {
   const activeSpot = useMemo(() => {
     return SPOTS.find((s) => s.id === selectedId) || SPOTS[0];
   }, [selectedId]);
+  const activeRoute = DIRECTIONS_BY_SPOT[activeSpot.id];
 
   const checkedIn = Boolean(activeVisit);
 
@@ -142,6 +201,20 @@ export default function ResponsiveStudyTracker() {
               }`}
             >
               Explore Campus
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab(activeTab === "directions" ? "explore" : "directions")}
+              aria-pressed={activeTab === "directions"}
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 ${
+                activeTab === "directions"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <Navigation className="w-3.5 h-3.5" />
+              <span>Directions</span>
             </button>
 
             <button
@@ -293,6 +366,28 @@ export default function ResponsiveStudyTracker() {
                   SAIT Stn
                 </text>
 
+                {activeTab === "directions" && (
+                  <path
+                    d={activeRoute.path}
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+                {activeTab === "directions" && (
+                  <path
+                    d={activeRoute.path}
+                    fill="none"
+                    stroke="#2563eb"
+                    strokeWidth="2.5"
+                    strokeDasharray="4 3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+
                 {/* Trees */}
                 {TREES.map(([x, y]) => (
                   <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill="#a7d3a0" stroke="#8cc084" strokeWidth="1" />
@@ -383,11 +478,42 @@ export default function ResponsiveStudyTracker() {
                   );
                 })}
 
+                {activeTab === "directions" && (
+                  <g pointerEvents="none">
+                    <circle cx="168" cy="18" r="4" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
+                    <circle cx={activeRoute.end.x} cy={activeRoute.end.y} r="5" fill="#f97316" stroke="#ffffff" strokeWidth="2" />
+                    <title>Demo walking route from SAIT CTrain Station to {activeSpot.label}</title>
+                  </g>
+                )}
+
                 {TRANSIT_STOPS.map((stop) => (
                   <TransitMarker key={stop.id} stop={stop} />
                 ))}
               </svg>
             </div>
+
+            {activeTab === "directions" && (
+              <section className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm" aria-labelledby="directions-title">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-blue-700">Demo walking route</p>
+                    <h3 id="directions-title" className="mt-1 text-lg font-bold text-slate-900">
+                      SAIT CTrain Station to {activeSpot.label}
+                    </h3>
+                  </div>
+                  <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800">About {activeRoute.minutes} min</span>
+                </div>
+                <ol className="mt-4 space-y-3">
+                  {activeRoute.steps.map((step, index) => (
+                    <li key={step} className="flex gap-3 text-sm text-slate-700">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-800">{index + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-4 text-xs text-slate-500">Illustrative route only. This demo map does not use live GPS or indoor positioning.</p>
+              </section>
+            )}
 
             {/* Active Spot Detail Card */}
             <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
@@ -422,14 +548,23 @@ export default function ResponsiveStudyTracker() {
                 ))}
               </div>
 
-              {/* Action Buttons Connected to /seatpage and /scan */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+              {/* Actions for the selected study spot */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
                 <button
                   onClick={() => router.push(`/seatpage?spot=${activeSpot.id}`)}
                   className="w-full py-2.5 px-4 rounded-xl bg-[#1e462b] hover:bg-[#163520] text-white text-xs font-semibold flex items-center justify-center space-x-2 transition"
                 >
                   <Navigation className="w-3.5 h-3.5" />
                   <span>View Seats</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("directions")}
+                  className="w-full py-2.5 px-4 rounded-xl border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 text-xs font-semibold flex items-center justify-center space-x-2 transition"
+                >
+                  <Navigation className="w-3.5 h-3.5" />
+                  <span>Directions</span>
                 </button>
 
                 <button
@@ -509,6 +644,18 @@ export default function ResponsiveStudyTracker() {
           <div className={`w-10 h-1.5 rounded-full ${activeTab === "explore" ? "bg-emerald-300" : "bg-slate-200"}`} />
           <span className={`text-[11px] font-semibold ${activeTab === "explore" ? "text-slate-900" : "text-slate-400"}`}>
             Explore
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab(activeTab === "directions" ? "explore" : "directions")}
+          aria-pressed={activeTab === "directions"}
+          className="flex flex-col items-center space-y-1"
+        >
+          <div className={`w-10 h-1.5 rounded-full ${activeTab === "directions" ? "bg-blue-400" : "bg-slate-200"}`} />
+          <span className={`text-[11px] font-semibold ${activeTab === "directions" ? "text-blue-800" : "text-slate-400"}`}>
+            Directions
           </span>
         </button>
 
