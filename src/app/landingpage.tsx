@@ -218,7 +218,7 @@ export default function ResponsiveStudyTracker() {
             </button>
 
             <button
-              onClick={() => router.push("/scan")}
+              onClick={() => router.push("/qr")}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 ${
                 checkedIn
                   ? "bg-emerald-600 text-white"
@@ -226,7 +226,7 @@ export default function ResponsiveStudyTracker() {
               }`}
             >
               <QrCode className="w-3.5 h-3.5" />
-              <span>{checkedIn ? `Checked In (${activeVisit?.table})` : "QR Check-in"}</span>
+              <span>My Check-in QR</span>
             </button>
 
             <Link
@@ -568,7 +568,7 @@ export default function ResponsiveStudyTracker() {
                 </button>
 
                 <button
-                  onClick={() => router.push("/scan")}
+                  onClick={() => router.push("/qr")}
                   className={`w-full py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center space-x-2 transition ${
                     checkedIn
                       ? "bg-emerald-50 border-emerald-500 text-emerald-800"
@@ -580,7 +580,7 @@ export default function ResponsiveStudyTracker() {
                   ) : (
                     <QrCode className="w-3.5 h-3.5" />
                   )}
-                  <span>{checkedIn ? `Checked In (${activeVisit?.table})` : "QR Check-in"}</span>
+                  <span>My Check-in QR</span>
                 </button>
               </div>
             </div>
@@ -660,12 +660,12 @@ export default function ResponsiveStudyTracker() {
         </button>
 
         <button
-          onClick={() => router.push("/scan")}
+          onClick={() => router.push("/qr")}
           className="flex flex-col items-center space-y-1"
         >
           <div className={`w-10 h-1.5 rounded-full ${checkedIn ? "bg-emerald-500" : "bg-slate-200"}`} />
           <span className={`text-[11px] font-semibold ${checkedIn ? "text-emerald-700" : "text-slate-400"}`}>
-            {checkedIn ? "Checked In" : "QR Scan"}
+            My QR
           </span>
         </button>
 
