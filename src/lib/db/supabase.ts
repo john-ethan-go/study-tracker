@@ -1,32 +1,30 @@
-import { createBrowserClient, createServerClient, parseCookieHeader, serializeCookieHeader } from '@supabase/ssr'
-import { cookies, headers } from 'next/headers'
+import { createBrowserClient, createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 export function createClientBrowser() {
-  return createBrowserClient(url, anon)
+  return createBrowserClient(url, anon);
 }
 
-export function createClientServer() {
-  // Persist auth cookies across server requests
-  const cookieStore = cookies()
-  const h = headers()
-  const cookieHeader = h.get('cookie') ?? ''
-  const cookieObj = parseCookieHeader(cookieHeader)
+export async function createClientServer() {
+  const cookieStore = await cookies();
 
-  const supabase = createServerClient(url, anon, {
+  return createServerClient(url, anon, {
     cookies: {
-      get(name: string) {
-        return cookieObj[name]
+      getAll() {
+        return cookieStore.getAll();
       },
-      set(name: string, value: string, options: any) {
-        cookieStore.set(name, value, options)
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        } catch {
+          // Server Components cannot write response cookies.
+        }
       },
-      remove(name: string, options: any) {
-        cookieStore.set(name, '', { ...options, maxAge: 0 })
-      }
-    }
-  })
-  return supabase
+    },
+  });
 }
