@@ -56,20 +56,19 @@ const WALK_NODES: Record<string, MapPoint> = {
   station: { x: 118, y: 225 },
   stationPath: { x: 137, y: 207 },
   southPath: { x: 151, y: 187 },
-  centralHub: { x: 168, y: 177 },
-  heritageWalk: { x: 168, y: 155 },
-  centralWalk: { x: 183, y: 143 },
-  northWalk: { x: 183, y: 118 },
-  northGate: { x: 183, y: 84 },
+  centralHub: { x: 168, y: 185 },
+  stanEntrance: { x: 168, y: 177 },
+  eastWalk: { x: 202, y: 185 },
+  johnWareWalk: { x: 202, y: 153 },
+  johnWareEntrance: { x: 208, y: 148 },
+  northWalk: { x: 202, y: 118 },
+  northGate: { x: 202, y: 84 },
   aldredEntrance: { x: 193, y: 82 },
-  stanEntrance: { x: 168, y: 109 },
-  johnsonWalk: { x: 152, y: 144 },
-  johnsonEntrance: { x: 142, y: 125 },
-  eastWalk: { x: 198, y: 177 },
-  johnWareWalk: { x: 198, y: 153 },
-  johnWareEntrance: { x: 211, y: 148 },
-  senatorWalk: { x: 220, y: 177 },
+  senatorWalk: { x: 220, y: 185 },
   senatorEntrance: { x: 232, y: 190 },
+  johnsonWalk: { x: 140, y: 185 },
+  johnsonNorth: { x: 140, y: 150 },
+  johnsonEntrance: { x: 145, y: 143 },
   westEntrance: { x: 39, y: 116 },
   westWalk: { x: 76, y: 116 },
   westJunction: { x: 76, y: 150 },
@@ -82,25 +81,24 @@ const WALK_EDGES: [string, string][] = [
   ["station", "stationPath"],
   ["stationPath", "southPath"],
   ["southPath", "centralHub"],
-  ["centralHub", "heritageWalk"],
-  ["heritageWalk", "centralWalk"],
-  ["centralWalk", "northWalk"],
-  ["northWalk", "northGate"],
-  ["northGate", "aldredEntrance"],
-  ["northWalk", "stanEntrance"],
-  ["heritageWalk", "johnsonWalk"],
-  ["johnsonWalk", "johnsonEntrance"],
+  ["centralHub", "stanEntrance"],
   ["centralHub", "eastWalk"],
   ["eastWalk", "johnWareWalk"],
   ["johnWareWalk", "johnWareEntrance"],
+  ["johnWareWalk", "northWalk"],
+  ["northWalk", "northGate"],
+  ["northGate", "aldredEntrance"],
   ["eastWalk", "senatorWalk"],
   ["senatorWalk", "senatorEntrance"],
+  ["centralHub", "johnsonWalk"],
+  ["johnsonWalk", "johnsonNorth"],
+  ["johnsonNorth", "johnsonEntrance"],
   ["westEntrance", "westWalk"],
   ["westWalk", "westJunction"],
   ["westJunction", "westConnector"],
-  ["westConnector", "johnsonWalk"],
+  ["westConnector", "johnsonNorth"],
   ["garageEntrance", "garagePath"],
-  ["garagePath", "southPath"],
+  ["garagePath", "eastWalk"],
 ];
 
 const ORIGINS = [
@@ -453,7 +451,7 @@ export default function ResponsiveStudyTracker() {
                 <g fill="#73c9c5" stroke="#ffffff" strokeWidth="1.5">
                   <path d="M67 42 H129 V96 H126 V111 H105 V99 H67 Z"><title>Thomas Riley Building</title></path>
                   <path d="M39 112 H76 V140 H44 L39 134 Z"><title>Clayton Carroll Automotive Centre</title></path>
-                  <path d="M169 179 H211 V214 H169 Z"><title>Heritage Hall</title></path>
+                  <path d="M151 192 H176 V215 H151 Z"><title>Heritage Hall</title></path>
                   <path d="M246 36 H286 V73 H267 V82 H246 Z"><title>E.H. Crandell Building</title></path>
                   <path d="M29 60 H47 V84 H29 Z"><title>Green Building Technologies Centre</title></path>
                 </g>
@@ -462,7 +460,7 @@ export default function ResponsiveStudyTracker() {
                   <path d="M261 101 H281 V138 H261 Z"><title>East Hall Residence</title></path>
                 </g>
                 <g fontSize="5.5" fontWeight="700" fill="#287a79" pointerEvents="none">
-                  <text x="83" y="72">T</text><text x="50" y="129">B</text><text x="185" y="200">A</text>
+                  <text x="83" y="72">T</text><text x="50" y="129">B</text><text x="163" y="205">A</text>
                   <text x="261" y="58">G</text><text x="231" y="86">H</text><text x="268" y="123">D</text><text x="34" y="75">L</text>
                 </g>
 
