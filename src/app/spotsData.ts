@@ -28,7 +28,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: true,
     isQuiet: true,
     status: "available",
-    coords: { x: 156, y: 113, w: 58, h: 68 },
+    coords: { x: 146, y: 113, w: 49, h: 63 },
   },
   {
     id: "aldred",
@@ -43,7 +43,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: false,
     isQuiet: false,
     status: "available",
-    coords: { x: 171, y: 35, w: 51, h: 46 },
+    coords: { x: 170, y: 37, w: 48, h: 41 },
   },
   {
     id: "senator-burns",
@@ -58,14 +58,14 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: true,
     isQuiet: false,
     status: "available",
-    coords: { x: 225, y: 162, w: 54, h: 55 },
+    coords: { x: 237, y: 163, w: 47, h: 54 },
   },
   {
     id: "johnson-cobbe",
-    code: "N",
+    code: "K",
     name: "Johnson-Cobbe Energy Centre",
     label: "Johnson-Cobbe",
-    building: "N - JOHNSON-COBBE ENERGY CENTRE",
+    building: "K - JOHNSON-COBBE ENERGY CENTRE",
     shortDesc: "Outlets • Social",
     availableSeats: 0,
     totalSeats: 15,
@@ -73,7 +73,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: true,
     isQuiet: false,
     status: "full",
-    coords: { x: 101, y: 107, w: 47, h: 31 },
+    coords: { x: 99, y: 112, w: 44, h: 27 },
   },
   {
     id: "john-ware",
@@ -88,6 +88,6 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: false,
     isQuiet: false,
     status: "available",
-    coords: { x: 198, y: 94, w: 47, h: 51 },
+    coords: { x: 204, y: 95, w: 45, h: 49 },
   },
 ];
