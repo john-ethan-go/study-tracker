@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import QrScanner from 'qr-scanner';
+import { useAuth } from '../authentication/AuthContext';
 
 type Visit = {
   table: string;
+  seat?: string;
   endsAt: number;
 };
 
@@ -22,6 +24,8 @@ function getVisit(): Visit | null {
 
 export default function ScanPage() {
   const video = useRef<HTMLVideoElement>(null);
+  const { user, isLoading } = useAuth();
+  const [selectedSeat, setSelectedSeat] = useState('');
   const [ready, setReady] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [table, setTable] = useState('');
@@ -30,6 +34,12 @@ export default function ScanPage() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const seatFromUrl = params.get('seat');
+    const tableFromUrl = params.get('table');
+    if (seatFromUrl) setSelectedSeat(seatFromUrl);
+    if (tableFromUrl === 'ST-T1' || tableFromUrl === 'ST-T2') setTable(tableFromUrl);
+
     function refresh() {
       const current = getVisit();
       setVisit(current);
@@ -87,6 +97,11 @@ export default function ScanPage() {
   }, [cameraOn]);
 
   async function checkIn() {
+    if (!user) {
+      setMessage('Sign in before checking in.');
+      return;
+    }
+
     const duration = Number(minutes);
     if (!table || !Number.isInteger(duration) || duration < 1 || duration > 120) {
       setMessage('Choose 1–120 Whole Minutes.');
@@ -102,13 +117,18 @@ export default function ScanPage() {
         return;
       }
 
-      const next = { table, endsAt: Date.now() + duration * 60_000 };
+      const next = { table, seat: selectedSeat || undefined, endsAt: Date.now() + duration * 60_000 };
       localStorage.setItem(storageKey, JSON.stringify(next));
       setVisit(next);
       setTable('');
       setMessage('');
     });
   }
+
+  const resumeParams = new URLSearchParams();
+  if (selectedSeat) resumeParams.set('seat', selectedSeat);
+  if (table) resumeParams.set('table', table);
+  const signInHref = `/login?returnTo=${encodeURIComponent(`/scan?${resumeParams.toString()}`)}`;
 
   async function checkOut() {
     await navigator.locks.request(storageKey, () => {
@@ -207,6 +227,8 @@ export default function ScanPage() {
                 }}
               >
                 <h2 className="text-lg font-bold">Recognized Table: {table}</h2>
+                {selectedSeat && <p className="text-sm text-slate-600">Selected seat: {selectedSeat}</p>}
+                {!user && !isLoading && <p className="text-sm text-slate-600">Sign in to confirm this check-in.</p>}
                 <label htmlFor="minutes">Study Time in Minutes (1–120)</label>
                 <input
                   id="minutes"
@@ -219,7 +241,13 @@ export default function ScanPage() {
                   onChange={event => setMinutes(event.target.value)}
                   className="rounded-xl border p-3"
                 />
-                <button className={button}>Check In</button>
+                {isLoading ? (
+                  <p className="text-sm text-slate-500">Checking sign-in status…</p>
+                ) : user ? (
+                  <button className={button}>Check In</button>
+                ) : (
+                  <Link className={button} href={signInHref}>Sign in to check in</Link>
+                )}
               </form>
             )}
           </>
