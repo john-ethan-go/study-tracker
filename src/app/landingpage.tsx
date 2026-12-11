@@ -74,8 +74,8 @@ const WALK_NODES: Record<string, MapPoint> = {
   westWalk: { x: 76, y: 116 },
   westJunction: { x: 76, y: 150 },
   westConnector: { x: 126, y: 150 },
-  garageEntrance: { x: 184, y: 215 },
-  garagePath: { x: 176, y: 195 },
+  garageEntrance: { x: 211, y: 220 },
+  garagePath: { x: 207, y: 197 },
 };
 
 const WALK_EDGES: [string, string][] = [
@@ -445,6 +445,10 @@ export default function ResponsiveStudyTracker() {
                   })}
                 </g>
 
+                {/* P6 parking garage is a selectable outdoor route origin. */}
+                <rect x="177" y="201" width="29" height="38" rx="2" fill="#aeb4b6" stroke="#ffffff" strokeWidth="1.5"><title>P6 parking garage</title></rect>
+                <text x="191.5" y="221" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="#ffffff">P6</text>
+
                 {/* Context buildings around the study destinations. */}
                 <g fill="#73c9c5" stroke="#ffffff" strokeWidth="1.5">
                   <path d="M67 42 H129 V96 H126 V111 H105 V99 H67 Z"><title>Thomas Riley Building</title></path>
@@ -454,12 +458,12 @@ export default function ResponsiveStudyTracker() {
                   <path d="M29 60 H47 V84 H29 Z"><title>Green Building Technologies Centre</title></path>
                 </g>
                 <g fill="#f1d84a" stroke="#ffffff" strokeWidth="1.5">
-                  <path d="M224 76 H242 V99 H224 Z"><title>Begin Tower Residence</title></path>
+                  <path d="M224 76 H242 V91 H224 Z"><title>Begin Tower Residence</title></path>
                   <path d="M261 101 H281 V138 H261 Z"><title>East Hall Residence</title></path>
                 </g>
                 <g fontSize="5.5" fontWeight="700" fill="#287a79" pointerEvents="none">
                   <text x="83" y="72">T</text><text x="50" y="129">B</text><text x="185" y="200">A</text>
-                  <text x="261" y="58">G</text><text x="231" y="90">H</text><text x="268" y="123">D</text><text x="34" y="75">L</text>
+                  <text x="261" y="58">G</text><text x="231" y="86">H</text><text x="268" y="123">D</text><text x="34" y="75">L</text>
                 </g>
 
                 {/* The CTrain station is on the south-west side of campus. */}
@@ -542,20 +546,7 @@ export default function ResponsiveStudyTracker() {
                       >
                         {spot.availableSeats}
                       </text>
-                      <text
-                        x={x + w / 2}
-                        y={y + h + 10}
-                        textAnchor="middle"
-                        fontSize="7"
-                        fontWeight="600"
-                        fill="#1e293b"
-                        stroke="#ffffff"
-                        strokeWidth="2.5"
-                        paintOrder="stroke"
-                        className="pointer-events-none"
-                      >
-                        {spot.label}
-                      </text>
+
                     </g>
                   );
                 })}
