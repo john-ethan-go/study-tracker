@@ -88,6 +88,6 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: false,
     isQuiet: false,
     status: "available",
-    coords: { x: 204, y: 95, w: 45, h: 49 },
+    coords: { x: 211, y: 95, w: 43, h: 49 },
   },
 ];
