@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAuth, TEST_STUDENTS } from '../authentication/AuthContext';
+import { useAuth } from '../authentication/AuthContext';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,18 +34,11 @@ export default function LoginPage() {
       : login(email, password);
 
     if (!result.success) {
-      setError(result.error || 'Authentication failed.');
+      setError(result.error || 'Invalid student email or password.');
       return;
     }
 
     router.push('/');
-  };
-
-  const fillDemoAccount = (demoEmail: string, demoPassword: string) => {
-    setIsSignUp(false);
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setError(null);
   };
 
   return (
@@ -77,7 +70,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           {isSignUp && (
             <div>
               <label className="block text-xs font-medium text-stone-700 mb-1.5">
@@ -88,7 +81,7 @@ export default function LoginPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Sehaj Sharma"
+                placeholder="test user"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 focus:border-emerald-600 transition"
               />
             </div>
@@ -100,6 +93,7 @@ export default function LoginPage() {
             </label>
             <input
               type="email"
+              autoComplete="off"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -114,6 +108,7 @@ export default function LoginPage() {
             </label>
             <input
               type="password"
+              autoComplete="new-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -143,31 +138,6 @@ export default function LoginPage() {
               ? 'Already have an account? Sign in'
               : "Don't have an account? Sign up"}
           </button>
-        </div>
-
-        {/* Demo Accounts Quick-Fill Box */}
-        <div className="mt-7 pt-5 border-t border-stone-200/80">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-stone-400 mb-2.5 text-center">
-            Demo Student Logins (Click to Auto-Fill)
-          </p>
-          <div className="space-y-1.5">
-            {TEST_STUDENTS.map((student) => (
-              <button
-                key={student.email}
-                type="button"
-                onClick={() => fillDemoAccount(student.email, student.password)}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 hover:bg-emerald-50/70 border border-stone-200/70 text-left transition cursor-pointer"
-              >
-                <div>
-                  <p className="text-xs font-medium text-stone-700">{student.name}</p>
-                  <p className="text-[11px] text-stone-500">{student.email}</p>
-                </div>
-                <span className="text-[11px] font-mono text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">
-                  {student.password}
-                </span>
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </div>
