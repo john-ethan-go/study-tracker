@@ -38,7 +38,11 @@ export default function LoginPage() {
       return;
     }
 
-    router.push('/');
+    const requestedReturn = new URLSearchParams(window.location.search).get('returnTo');
+    const returnTo = requestedReturn?.startsWith('/scan?')
+      ? requestedReturn
+      : '/';
+    router.push(returnTo);
   };
 
   return (
