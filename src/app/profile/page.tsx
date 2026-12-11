@@ -2,37 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useAuth } from "../authentication/AuthContext";
 
 export default function ProfilePage() {
-  const router = useRouter();
-
-  const [student] = useState(() => {
-    if (typeof window !== "undefined") {
-      const savedStudent = localStorage.getItem("loggedInStudent");
-      if (savedStudent) {
-        const loggedInStudent = JSON.parse(savedStudent);
-        return {
-          ...loggedInStudent,
-          program: "Software Development",
-          year: "2nd Year",
-          initials: loggedInStudent.name
-            .split(" ")
-            .map((word: string) => word[0])
-            .join(""),
-        };
-      }
-    }
-
-    return {
-      name: "Alex Johnson",
-      email: "student1@sait.ca",
-      studentId: "000123456",
-      program: "Software Development",
-      year: "2nd Year",
-      initials: "AJ",
-    };
-  });
+  const { user, logout, isLoading } = useAuth();
 
   // Live check-in status synced with ScanPage
   const [activeVisit, setActiveVisit] = useState<{ table: string; endsAt: number } | null>(null);
@@ -46,6 +19,33 @@ export default function ProfilePage() {
       }
     }
   }, []);
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[#f3f7ef] flex items-center justify-center">
+        <p className="text-slate-500 text-sm">Loading profile...</p>
+      </main>
+    );
+  }
+
+  const student = user
+    ? {
+        ...user,
+        year: "2nd Year",
+        initials: user.name
+          .split(" ")
+          .map((word: string) => word[0])
+          .join("")
+          .toUpperCase(),
+      }
+    : {
+        name: "Guest Student",
+        email: "Not signed in",
+        studentId: "—",
+        program: "Software Development",
+        year: "2nd Year",
+        initials: "GS",
+      };
 
   const studyHours = 24;
   const studySessions = 12;
@@ -77,15 +77,21 @@ export default function ProfilePage() {
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              localStorage.removeItem("loggedInStudent");
-              router.push("/login");
-            }}
-            className="bg-red-100 text-red-700 px-5 py-2 rounded-xl hover:bg-red-200 transition font-semibold"
-          >
-            Log Out
-          </button>
+          {user ? (
+            <button
+              onClick={logout}
+              className="bg-red-100 text-red-700 px-5 py-2 rounded-xl hover:bg-red-200 transition font-semibold cursor-pointer"
+            >
+              Log Out
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="bg-[#1e462b] text-white px-5 py-2 rounded-xl hover:opacity-90 transition font-semibold"
+            >
+              Sign In
+            </Link>
+          )}
         </div>
 
         {/* Profile Information */}
