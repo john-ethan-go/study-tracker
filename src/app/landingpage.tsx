@@ -26,16 +26,16 @@ interface TransitStop {
 }
 
 const TRANSIT_STOPS: TransitStop[] = [
-  { id: "train-sait", type: "train", name: "SAIT CTrain station", x: 168, y: 12 },
-  { id: "bus-west", type: "bus", name: "Bus stop (west)", x: 30, y: 108 },
-  { id: "bus-south", type: "bus", name: "Bus stop (south)", x: 124, y: 150 },
-  { id: "bus-north-east", type: "bus", name: "Bus stop (north-east)", x: 207, y: 75 },
-  { id: "bus-east", type: "bus", name: "Bus stop (east)", x: 250, y: 108 },
+  { id: "train-sait", type: "train", name: "SAIT/AUArts/Jubilee CTrain station", x: 118, y: 225 },
+  { id: "bus-west", type: "bus", name: "Bus stop (14 Street NW)", x: 30, y: 102 },
+  { id: "bus-south", type: "bus", name: "Bus stop (16 Avenue NW)", x: 205, y: 27 },
+  { id: "bus-north-east", type: "bus", name: "Bus stop (east campus)", x: 306, y: 208 },
+  { id: "bus-east", type: "bus", name: "Bus stop (south-east campus)", x: 307, y: 224 },
 ];
 
 function TransitMarker({ stop }: { stop: TransitStop }) {
   const { x, y } = stop;
-  const color = stop.type === "train" ? "#dc2626" : "#2563eb";
+  const color = stop.type === "train" ? "#0879ad" : "#2563eb";
   return (
     <g>
       <title>{stop.name}</title>
@@ -51,75 +51,151 @@ function TransitMarker({ stop }: { stop: TransitStop }) {
   );
 }
 
-const TREES: [number, number][] = [
-  [20, 30], [32, 44], [22, 72], [40, 92], [20, 130], [30, 152], [18, 178],
-  [225, 24], [270, 30], [288, 60], [282, 92], [292, 130], [300, 160],
-  [288, 196], [300, 216], [232, 222],
+type MapPoint = { x: number; y: number };
+
+const WALK_NODES: Record<string, MapPoint> = {
+  station: { x: 118, y: 225 },
+  stationPath: { x: 137, y: 207 },
+  southPath: { x: 151, y: 187 },
+  centralHub: { x: 168, y: 185 },
+  stanEntrance: { x: 168, y: 177 },
+  eastWalk: { x: 202, y: 185 },
+  johnWareWalk: { x: 202, y: 153 },
+  johnWareEntrance: { x: 208, y: 148 },
+  northWalk: { x: 202, y: 118 },
+  northGate: { x: 202, y: 84 },
+  aldredEntrance: { x: 193, y: 82 },
+  senatorWalk: { x: 220, y: 185 },
+  senatorEntrance: { x: 232, y: 190 },
+  johnsonWalk: { x: 140, y: 185 },
+  johnsonNorth: { x: 140, y: 150 },
+  johnsonEntrance: { x: 145, y: 143 },
+  westEntrance: { x: 39, y: 116 },
+  westWalk: { x: 76, y: 116 },
+  westJunction: { x: 76, y: 150 },
+  westConnector: { x: 126, y: 150 },
+  garageEntrance: { x: 211, y: 220 },
+  garagePath: { x: 207, y: 197 },
+};
+
+const WALK_EDGES: [string, string][] = [
+  ["station", "stationPath"],
+  ["stationPath", "southPath"],
+  ["southPath", "centralHub"],
+  ["centralHub", "stanEntrance"],
+  ["centralHub", "eastWalk"],
+  ["eastWalk", "johnWareWalk"],
+  ["johnWareWalk", "johnWareEntrance"],
+  ["johnWareWalk", "northWalk"],
+  ["northWalk", "northGate"],
+  ["northGate", "aldredEntrance"],
+  ["eastWalk", "senatorWalk"],
+  ["senatorWalk", "senatorEntrance"],
+  ["centralHub", "johnsonWalk"],
+  ["johnsonWalk", "johnsonNorth"],
+  ["johnsonNorth", "johnsonEntrance"],
+  ["westEntrance", "westWalk"],
+  ["westWalk", "westJunction"],
+  ["westJunction", "westConnector"],
+  ["westConnector", "johnsonNorth"],
+  ["garageEntrance", "garagePath"],
+  ["garagePath", "eastWalk"],
 ];
 
-const DIRECTIONS_BY_SPOT: Record<string, {
+const ORIGINS = [
+  { id: "station", label: "SAIT/AUArts/Jubilee CTrain Station" },
+  { id: "westEntrance", label: "14 Street NW campus entrance" },
+  { id: "garageEntrance", label: "P6 parking garage" },
+];
+
+const DESTINATION_NODES: Record<string, string> = {
+  "stan-grad": "stanEntrance",
+  aldred: "aldredEntrance",
+  "senator-burns": "senatorEntrance",
+  "johnson-cobbe": "johnsonEntrance",
+  "john-ware": "johnWareEntrance",
+};
+
+type WalkingRoute = {
   path: string;
-  end: { x: number; y: number };
+  end: MapPoint;
   minutes: number;
   steps: string[];
-}> = {
-  "stan-grad": {
-    path: "M168 18 L168 108 L124 108 L124 112 L168 112",
-    end: { x: 168, y: 112 },
-    minutes: 6,
-    steps: [
-      "Leave the SAIT CTrain station and follow the path south to the central road.",
-      "Turn west at the crossing, then follow the south campus path toward Stan Grad Centre.",
-      "Enter the library study area from the north side of the building.",
-    ],
-  },
-  aldred: {
-    path: "M168 18 L168 108 L118 108 L118 77 L115 77",
-    end: { x: 115, y: 77 },
-    minutes: 7,
-    steps: [
-      "Walk south from the station to the central campus road.",
-      "Turn west at the crossing and continue to Aldred Centre.",
-      "The entrance is on the east side of the building.",
-    ],
-  },
-  "senator-burns": {
-    path: "M168 18 L168 108 L112 108 L112 150 L110 150",
-    end: { x: 110, y: 150 },
-    minutes: 8,
-    steps: [
-      "Walk south from the station to the central campus road.",
-      "Turn west and follow the path to the south-west campus crossing.",
-      "Continue south to the Senator Burns Building entrance.",
-    ],
-  },
-  "johnson-cobbe": {
-    path: "M168 18 L168 108 L212 108 L212 172 L215 172",
-    end: { x: 215, y: 172 },
-    minutes: 7,
-    steps: [
-      "Walk south from the station to the central campus road.",
-      "Turn east and follow the path to the south-east crossing.",
-      "Continue a short distance south to the Johnson-Cobbe entrance.",
-    ],
-  },
-  "john-ware": {
-    path: "M168 18 L168 32 L250 32 L250 40",
-    end: { x: 250, y: 40 },
-    minutes: 5,
-    steps: [
-      "Leave the station heading south-east toward the north campus path.",
-      "Follow the path east, then turn south at John Ware.",
-      "Enter at the north side of the building.",
-    ],
-  },
 };
+
+function getWalkingRoute(originId: string, spotId: string): WalkingRoute {
+  const destinationId = DESTINATION_NODES[spotId];
+  const empty: WalkingRoute = { path: "", end: { x: 0, y: 0 }, minutes: 0, steps: [] };
+  if (!destinationId) return empty;
+
+  const distance = new Map<string, number>([[originId, 0]]);
+  const previous = new Map<string, string>();
+  const remaining = new Set(Object.keys(WALK_NODES));
+
+  while (remaining.size > 0) {
+    let current: string | undefined;
+    for (const candidate of remaining) {
+      if (distance.has(candidate) && (current === undefined || distance.get(candidate)! < distance.get(current)!)) {
+        current = candidate;
+      }
+    }
+    if (current === undefined || current === destinationId) break;
+    remaining.delete(current);
+
+    for (const [a, b] of WALK_EDGES) {
+      const neighbor = a === current ? b : b === current ? a : undefined;
+      if (!neighbor || !remaining.has(neighbor)) continue;
+      const from = WALK_NODES[current];
+      const to = WALK_NODES[neighbor];
+      const nextDistance = distance.get(current)! + Math.hypot(to.x - from.x, to.y - from.y);
+      if (nextDistance < (distance.get(neighbor) ?? Infinity)) {
+        distance.set(neighbor, nextDistance);
+        previous.set(neighbor, current);
+      }
+    }
+  }
+
+  if (!distance.has(destinationId)) return empty;
+  const routeIds = [destinationId];
+  while (routeIds[0] !== originId) {
+    const parent = previous.get(routeIds[0]);
+    if (!parent) return empty;
+    routeIds.unshift(parent);
+  }
+
+  const points = routeIds.map((id) => WALK_NODES[id]);
+  const path = points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x} ${point.y}`).join(" ");
+  const headings = points.slice(1).map((point, index) => {
+    const before = points[index];
+    const dx = point.x - before.x;
+    const dy = point.y - before.y;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
+  }).filter((heading, index, all) => index === 0 || heading !== all[index - 1]);
+
+  const origin = ORIGINS.find((candidate) => candidate.id === originId) ?? ORIGINS[0];
+  const destination = SPOTS.find((spot) => spot.id === spotId);
+  const steps = [
+    `Start at ${origin.label} and follow the campus walkways.`,
+    ...headings.map((heading, index) => index === 0
+      ? `Continue ${heading} along the marked path.`
+      : `At the walkway junction, turn ${heading}.`),
+    `Arrive at ${destination?.label ?? "your selected study space"}.`,
+  ];
+
+  return {
+    path,
+    end: WALK_NODES[destinationId],
+    minutes: Math.max(2, Math.round(distance.get(destinationId)! / 24)),
+    steps,
+  };
+}
 
 export default function ResponsiveStudyTracker() {
   const router = useRouter();
   const { user } = useAuth();
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedId, setSelectedId] = useState<string>("stan-grad");
+  const [originId, setOriginId] = useState<string>("station");
   const [activeTab, setActiveTab] = useState<"explore" | "directions" | "checkin">("explore");
 
   // Active check-in state stays synced with the QR check-in page.
@@ -157,7 +233,7 @@ export default function ResponsiveStudyTracker() {
   const activeSpot = useMemo(() => {
     return SPOTS.find((s) => s.id === selectedId) || SPOTS[0];
   }, [selectedId]);
-  const activeRoute = DIRECTIONS_BY_SPOT[activeSpot.id];
+  const activeRoute = useMemo(() => getWalkingRoute(originId, activeSpot.id), [originId, activeSpot.id]);
 
   const checkedIn = Boolean(activeVisit);
 
@@ -306,10 +382,10 @@ export default function ResponsiveStudyTracker() {
             {/* Interactive Campus Map */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
               <svg
-                viewBox="0 0 320 230"
-                className="w-full h-auto max-h-[340px] mx-auto"
+                viewBox="0 0 320 360"
+                className="w-full h-auto max-h-[480px] mx-auto"
                 role="group"
-                aria-label="Stylized map of SAIT main campus"
+                aria-label="Simplified north-up map of SAIT Main Campus"
               >
                 <defs>
                   <filter id="building-shadow" x="-20%" y="-20%" width="140%" height="150%">
@@ -325,64 +401,72 @@ export default function ResponsiveStudyTracker() {
                   </pattern>
                 </defs>
 
-                <rect x="0" y="0" width="320" height="230" rx="12" fill="url(#ground)" />
+                <rect x="0" y="0" width="320" height="360" rx="12" fill="#eef4ed" />
+                <text x="10" y="17" fontSize="6" fontWeight="700" fill="#334155">16 AVENUE NW</text>
+                <text x="8" y="170" fontSize="6" fontWeight="700" fill="#334155" transform="rotate(-90 8 170)">14 STREET NW</text>
+                <text x="43" y="158" fontSize="5.5" fontWeight="700" fill="#334155">14 AVENUE NW</text>
+                <text x="164" y="19" fontSize="5.5" fontWeight="700" fill="#334155" transform="rotate(90 164 19)">12 STREET NW</text>
 
-                {/* Athletic field */}
-                <g>
-                  <title>Athletic field</title>
-                  <rect x="18" y="184" width="96" height="42" rx="16" fill="#d9825f" />
-                  <rect x="24" y="189" width="84" height="32" rx="11" fill="url(#grass-stripes)" stroke="#ffffff" strokeWidth="1" />
-                  <g fill="none" stroke="#ffffff" strokeWidth="1" opacity="0.8">
-                    <path d="M66,189 L66,221" />
-                    <circle cx="66" cy="205" r="6" />
-                    <rect x="24" y="199" width="8" height="12" />
-                    <rect x="100" y="199" width="8" height="12" />
-                  </g>
+                {/* Main north-up roads, simplified from the SAIT campus directory. */}
+                <g fill="none" stroke="#78828a" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 27 H308" /><path d="M24 30 V157" /><path d="M160 28 V97" />
+                  <path d="M24 151 H154" /><path d="M73 44 H127" /><path d="M287 27 V157" />
+                  <path d="M245 82 H286 V97 H306" /><path d="M294 106 V160 Q294 170 307 177 V219 Q307 246 282 259" />
+                  <path d="M125 218 L148 242 L177 271 L213 321" />
+                </g>
+                <g fill="none" stroke="#ffffff" strokeWidth="1.2" strokeDasharray="5 5" opacity="0.8">
+                  <path d="M12 27 H308" /><path d="M24 30 V157" /><path d="M160 28 V97" />
+                  <path d="M24 151 H154" /><path d="M125 218 L148 242 L177 271 L213 321" />
                 </g>
 
-                {/* Central quad */}
-                <rect x="134" y="22" width="66" height="76" rx="8" fill="#d3e8cc" />
-                <path d="M134,22 L200,98 M200,22 L134,98" stroke="#f1f5f0" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+                {/* Walkways are also the routing graph, so the visible paths match the generated route. */}
+                <g pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round">
+                  {WALK_EDGES.map(([fromId, toId]) => {
+                    const from = WALK_NODES[fromId];
+                    const to = WALK_NODES[toId];
+                    const d = `M${from.x} ${from.y} L${to.x} ${to.y}`;
+                    return (
+                      <g key={`${fromId}-${toId}`}>
+                        <path d={d} stroke="#aebdb3" strokeWidth="7" />
+                        <path d={d} stroke="#ffffff" strokeWidth="3" />
+                      </g>
+                    );
+                  })}
+                </g>
 
-                {/* Roads */}
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#b6c2cf" strokeWidth="12" />
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#f1f5f9" strokeWidth="10" />
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#ffffff" strokeWidth="1" strokeDasharray="4 4" />
+                {/* P6 parking garage is a selectable outdoor route origin. */}
+                <rect x="177" y="201" width="29" height="38" rx="2" fill="#aeb4b6" stroke="#ffffff" strokeWidth="1.5"><title>P6 parking garage</title></rect>
+                <text x="191.5" y="221" textAnchor="middle" fontSize="5.5" fontWeight="700" fill="#ffffff">P6</text>
 
-                {/* CTrain line */}
-                <path d="M0,12 L320,12" stroke="#94a3b8" strokeWidth="2" />
-                <path d="M0,12 L320,12" stroke="#64748b" strokeWidth="5" strokeDasharray="1.5 3" />
-                <rect x="150" y="6.5" width="36" height="11" rx="2" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-                <text x="193" y="15" fontSize="6.5" fontWeight="600" fill="#991b1b" stroke="#ffffff" strokeWidth="2" paintOrder="stroke">
-                  SAIT Stn
-                </text>
+                {/* Context buildings around the study destinations. */}
+                <g fill="#73c9c5" stroke="#ffffff" strokeWidth="1.5">
+                  <path d="M67 42 H129 V96 H126 V111 H105 V99 H67 Z"><title>Thomas Riley Building</title></path>
+                  <path d="M39 112 H76 V140 H44 L39 134 Z"><title>Clayton Carroll Automotive Centre</title></path>
+                  <path d="M151 192 H176 V215 H151 Z"><title>Heritage Hall</title></path>
+                  <path d="M246 36 H286 V73 H267 V82 H246 Z"><title>E.H. Crandell Building</title></path>
+                  <path d="M29 60 H47 V84 H29 Z"><title>Green Building Technologies Centre</title></path>
+                </g>
+                <g fill="#f1d84a" stroke="#ffffff" strokeWidth="1.5">
+                  <path d="M224 76 H242 V91 H224 Z"><title>Begin Tower Residence</title></path>
+                  <path d="M261 101 H281 V138 H261 Z"><title>East Hall Residence</title></path>
+                </g>
+                <g fontSize="5.5" fontWeight="700" fill="#287a79" pointerEvents="none">
+                  <text x="83" y="72">T</text><text x="50" y="129">B</text><text x="163" y="205">A</text>
+                  <text x="261" y="58">G</text><text x="231" y="86">H</text><text x="268" y="123">D</text><text x="34" y="75">L</text>
+                </g>
+
+                {/* The CTrain station is on the south-west side of campus. */}
+                <path d="M91 195 L126 229 L166 268 L211 326" fill="none" stroke="#1884b7" strokeWidth="5" strokeLinecap="round" />
+                <text x="146" y="250" fontSize="5.5" fontWeight="700" fill="#ffffff" transform="rotate(43 146 250)">CTrain</text>
+                <text x="295" y="17" fontSize="7" fontWeight="800" fill="#334155">N</text>
+                <path d="M298 21 L298 32 M295 25 L298 21 L301 25" fill="none" stroke="#334155" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
 
                 {activeTab === "directions" && (
-                  <path
-                    d={activeRoute.path}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <>
+                    <path d={activeRoute.path} fill="none" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d={activeRoute.path} fill="none" stroke="#2563eb" strokeWidth="3" strokeDasharray="5 3" strokeLinecap="round" strokeLinejoin="round" />
+                  </>
                 )}
-                {activeTab === "directions" && (
-                  <path
-                    d={activeRoute.path}
-                    fill="none"
-                    stroke="#2563eb"
-                    strokeWidth="2.5"
-                    strokeDasharray="4 3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                )}
-
-                {/* Trees */}
-                {TREES.map(([x, y]) => (
-                  <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill="#a7d3a0" stroke="#8cc084" strokeWidth="1" />
-                ))}
 
                 {/* Interactive Study Buildings */}
                 {SPOTS.map((spot) => {
@@ -451,29 +535,16 @@ export default function ResponsiveStudyTracker() {
                       >
                         {spot.availableSeats}
                       </text>
-                      <text
-                        x={x + w / 2}
-                        y={y + h + 10}
-                        textAnchor="middle"
-                        fontSize="7"
-                        fontWeight="600"
-                        fill="#1e293b"
-                        stroke="#ffffff"
-                        strokeWidth="2.5"
-                        paintOrder="stroke"
-                        className="pointer-events-none"
-                      >
-                        {spot.label}
-                      </text>
+
                     </g>
                   );
                 })}
 
                 {activeTab === "directions" && (
                   <g pointerEvents="none">
-                    <circle cx="168" cy="18" r="4" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
+                    <circle cx={WALK_NODES[originId].x} cy={WALK_NODES[originId].y} r="5" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
                     <circle cx={activeRoute.end.x} cy={activeRoute.end.y} r="5" fill="#f97316" stroke="#ffffff" strokeWidth="2" />
-                    <title>Demo walking route from SAIT CTrain Station to {activeSpot.label}</title>
+                    <title>Illustrative route from {ORIGINS.find((origin) => origin.id === originId)?.label} to {activeSpot.label}</title>
                   </g>
                 )}
 
@@ -485,11 +556,23 @@ export default function ResponsiveStudyTracker() {
 
             {activeTab === "directions" && (
               <section className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm" aria-labelledby="directions-title">
+                <label className="mb-4 grid max-w-sm gap-1 text-sm font-semibold text-slate-700">
+                  Starting point
+                  <select
+                    value={originId}
+                    onChange={(event) => setOriginId(event.target.value)}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal"
+                  >
+                    {ORIGINS.map((origin) => (
+                      <option key={origin.id} value={origin.id}>{origin.label}</option>
+                    ))}
+                  </select>
+                </label>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-widest text-blue-700">Demo walking route</p>
                     <h3 id="directions-title" className="mt-1 text-lg font-bold text-slate-900">
-                      SAIT CTrain Station to {activeSpot.label}
+                      {ORIGINS.find((origin) => origin.id === originId)?.label} to {activeSpot.label}
                     </h3>
                   </div>
                   <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-800">About {activeRoute.minutes} min</span>
