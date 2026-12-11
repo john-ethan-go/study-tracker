@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../authentication/AuthContext";
 import { SPOTS } from "../spotsData";
+import { Plug, VolumeX, Compass } from "lucide-react";
 
 type Booking = {
   id: string;
@@ -17,6 +18,34 @@ type Booking = {
 
 const BOOKINGS_KEY = "study-tracker-demo-bookings";
 const OCCUPIED_SEATS = new Set([2, 5, 9]);
+
+type SeatInfo = {
+  id: number;
+  label: string;
+  wing: string;
+  subtitle: string;
+  hasOutlet: boolean;
+  isQuiet: boolean;
+  seatType: string;
+};
+
+const SEAT_INFO: SeatInfo[] = [
+  { id: 1, label: "MB-101", wing: "Irene Lewis Atrium", subtitle: "Main Floor Commons · Near Food Court & Entrance", hasOutlet: true, isQuiet: false, seatType: "Atrium High-Top Table" },
+  { id: 2, label: "MB-102", wing: "Irene Lewis Atrium", subtitle: "Main Floor Commons · Near Food Court & Entrance", hasOutlet: true, isQuiet: false, seatType: "Atrium High-Top Table" },
+  { id: 3, label: "MB-103", wing: "Irene Lewis Atrium", subtitle: "Main Floor Commons · Near Food Court & Entrance", hasOutlet: false, isQuiet: false, seatType: "Atrium Booth Seat" },
+  { id: 4, label: "MB-104", wing: "Irene Lewis Atrium", subtitle: "Main Floor Commons · Near Food Court & Entrance", hasOutlet: false, isQuiet: false, seatType: "Atrium Booth Seat" },
+  { id: 5, label: "MC-105", wing: "MC Wing", subtitle: "Main Corridor · Study Alcoves & Bench Desks", hasOutlet: true, isQuiet: true, seatType: "Corridor Study Alcove" },
+  { id: 6, label: "MC-106", wing: "MC Wing", subtitle: "Main Corridor · Study Alcoves & Bench Desks", hasOutlet: true, isQuiet: true, seatType: "Corridor Study Alcove" },
+  { id: 7, label: "MC-107", wing: "MC Wing", subtitle: "Main Corridor · Study Alcoves & Bench Desks", hasOutlet: true, isQuiet: false, seatType: "Main Hallway Bench Desk" },
+  { id: 8, label: "MC-108", wing: "MC Wing", subtitle: "Main Corridor · Study Alcoves & Bench Desks", hasOutlet: false, isQuiet: false, seatType: "Main Hallway Bench Desk" },
+  { id: 9, label: "LIB-M1", wing: "Reg Erhardt Library", subtitle: "Library Entrance · Study Booths & Group Tables", hasOutlet: true, isQuiet: true, seatType: "Library Study Booth" },
+  { id: 10, label: "LIB-M2", wing: "Reg Erhardt Library", subtitle: "Library Entrance · Study Booths & Group Tables", hasOutlet: true, isQuiet: true, seatType: "Library Study Booth" },
+  { id: 11, label: "LIB-M3", wing: "Reg Erhardt Library", subtitle: "Library Entrance · Study Booths & Group Tables", hasOutlet: true, isQuiet: false, seatType: "Collaborative Work Table" },
+  { id: 12, label: "LIB-M4", wing: "Reg Erhardt Library", subtitle: "Library Entrance · Study Booths & Group Tables", hasOutlet: true, isQuiet: false, seatType: "Collaborative Work Table" },
+];
+
+const WINGS = ["Irene Lewis Atrium", "MC Wing", "Reg Erhardt Library"];
+const seatLabel = (seatId: number) => SEAT_INFO.find((seat) => seat.id === seatId)?.label ?? `Seat ${seatId}`;
 
 function readBookings(): Booking[] {
   try {
@@ -106,7 +135,7 @@ export default function SeatPage() {
 
     setBookings((current) => [...current, booking]);
     setNow(createdAt);
-    setNotice(`Seat ${selectedSeat} is reserved for you until ${new Date(booking.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
+    setNotice(`${seatLabel(selectedSeat)} is reserved for you until ${new Date(booking.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
   }
 
   function cancelBooking() {
@@ -116,7 +145,7 @@ export default function SeatPage() {
     setNotice("Your demo reservation has been cancelled.");
   }
 
-  const seats = Array.from({ length: 12 }, (_, index) => index + 1);
+  const seats = SEAT_INFO.map((seat) => seat.id);
 
   return (
     <main className="min-h-screen bg-[#f5f8f3] p-6 md:p-10">
@@ -152,7 +181,7 @@ export default function SeatPage() {
               <div>
                 <p className="font-semibold text-blue-900">You have a reservation</p>
                 <p className="text-sm text-blue-800">
-                  {SPOTS.find((candidate) => candidate.id === myBooking.spotId)?.label} · Seat {myBooking.seatId} · until {new Date(myBooking.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                  {SPOTS.find((candidate) => candidate.id === myBooking.spotId)?.label} · {seatLabel(myBooking.seatId)} · until {new Date(myBooking.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                 </p>
               </div>
               <button type="button" onClick={cancelBooking} className="rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-900 hover:bg-blue-100">
@@ -168,35 +197,62 @@ export default function SeatPage() {
             <span className="flex items-center gap-2"><span className="h-4 w-4 rounded-md bg-blue-500" />Your reservation</span>
           </div>
 
-          <div className="mt-4 rounded-2xl bg-gray-50 p-6">
-            <h2 className="mb-5 text-xl font-bold text-gray-900">Select a seat</h2>
-            <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
-              {seats.map((seatId) => {
-                const isOccupied = OCCUPIED_SEATS.has(seatId);
-                const isMine = myBooking?.spotId === spot.id && myBooking.seatId === seatId;
-                const isReserved = reservedSeatIds.has(seatId);
-                const isUnavailable = isOccupied || isReserved;
-                const isSelected = selectedSeat === seatId;
-                const label = isOccupied ? "Occupied" : isMine ? "Your reservation" : isReserved ? "Reserved" : "Available";
-
+          <div className="mt-4 rounded-2xl bg-gray-50 p-5 sm:p-6">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Select a seat</h2>
+                <p className="mt-1 text-xs text-gray-500">Illustrative main-floor zones with demo seat availability.</p>
+              </div>
+              <div className="flex gap-3 text-xs text-gray-600">
+                <span className="inline-flex items-center gap-1"><Plug className="h-3.5 w-3.5 text-amber-600" /> Outlet</span>
+                <span className="inline-flex items-center gap-1"><VolumeX className="h-3.5 w-3.5 text-sky-600" /> Quiet</span>
+              </div>
+            </div>
+            <div className="space-y-4">
+              {WINGS.map((wing) => {
+                const wingSeats = SEAT_INFO.filter((seat) => seat.wing === wing);
                 return (
-                  <button
-                    key={seatId}
-                    type="button"
-                    aria-pressed={isSelected || isMine}
-                    disabled={isUnavailable || isLoading}
-                    onClick={() => { setSelectedSeat(seatId); setNotice(""); }}
-                    className={`rounded-xl border p-4 text-left font-semibold transition ${
-                      isMine ? "border-blue-600 bg-blue-100 text-blue-900" :
-                      isOccupied ? "cursor-not-allowed border-red-200 bg-red-100 text-red-700" :
-                      isReserved ? "cursor-not-allowed border-amber-200 bg-amber-100 text-amber-900" :
-                      isSelected ? "border-blue-600 bg-blue-100 text-blue-900" :
-                      "border-green-200 bg-green-100 text-green-900 hover:bg-green-200"
-                    }`}
-                  >
-                    <span className="block">Seat {seatId}</span>
-                    <span className="mt-1 block text-xs font-medium opacity-80">{label}</span>
-                  </button>
+                  <section key={wing} className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="mb-3 flex items-start gap-2">
+                      <Compass className="mt-0.5 h-4 w-4 shrink-0 text-green-800" />
+                      <div>
+                        <h3 className="text-sm font-bold text-gray-900">{wing}</h3>
+                        <p className="text-xs text-gray-500">{wingSeats[0]?.subtitle}</p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {wingSeats.map((seat) => {
+                        const seatId = seat.id;
+                        const isOccupied = OCCUPIED_SEATS.has(seatId);
+                        const isMine = myBooking?.spotId === spot.id && myBooking.seatId === seatId;
+                        const isReserved = reservedSeatIds.has(seatId);
+                        const isUnavailable = isOccupied || isReserved;
+                        const isSelected = selectedSeat === seatId;
+                        const label = isOccupied ? "Occupied" : isMine ? "Your reservation" : isReserved ? "Reserved" : "Available";
+
+                        return (
+                          <button
+                            key={seatId}
+                            type="button"
+                            aria-pressed={isSelected || isMine}
+                            disabled={isUnavailable || isLoading}
+                            onClick={() => { setSelectedSeat(seatId); setNotice(""); }}
+                            className={`rounded-xl border p-3 text-left transition ${isMine ? "border-blue-600 bg-blue-100 text-blue-900" : isOccupied ? "cursor-not-allowed border-red-200 bg-red-100 text-red-700" : isReserved ? "cursor-not-allowed border-amber-200 bg-amber-100 text-amber-900" : isSelected ? "border-blue-600 bg-blue-100 text-blue-900" : "border-green-200 bg-green-100 text-green-900 hover:bg-green-200"}`}
+                          >
+                            <span className="flex items-center justify-between gap-1">
+                              <span className="font-semibold">{seat.label}</span>
+                              <span className="flex items-center gap-1">
+                                {seat.hasOutlet && <Plug className="h-3.5 w-3.5" aria-label="Power outlet" />}
+                                {seat.isQuiet && <VolumeX className="h-3.5 w-3.5" aria-label="Quiet area" />}
+                              </span>
+                            </span>
+                            <span className="mt-1 block text-xs font-medium opacity-80">{seat.seatType}</span>
+                            <span className="mt-1 block text-xs font-medium opacity-80">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
                 );
               })}
             </div>
