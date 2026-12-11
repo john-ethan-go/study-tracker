@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { SPOTS } from "./spotsData";
 import { useAuth } from "./authentication/AuthContext";
+import Image from "next/image";
 
 type FilterType = "all" | "available" | "outlets" | "quiet";
 
@@ -113,9 +114,13 @@ export default function ResponsiveStudyTracker() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center space-x-3">
-            <div className="w-9 h-9 rounded-lg bg-[#1e462b] flex items-center justify-center text-white font-bold text-lg tracking-tight">
-              st
-            </div>
+            <Image
+              src="/study-tracker-logo.png"
+              alt="Study Tracker Logo"
+              width={65}
+              height={44}
+              className="object-contain"
+            />
             <div>
               <h1 className="font-bold text-base leading-none text-slate-900">
                 study tracker.
@@ -148,7 +153,11 @@ export default function ResponsiveStudyTracker() {
               }`}
             >
               <QrCode className="w-3.5 h-3.5" />
-              <span>{checkedIn ? `Checked In (${activeVisit?.table})` : "QR Check-in"}</span>
+              <span>
+                {checkedIn
+                  ? `Checked In (${activeVisit?.table})`
+                  : "QR Check-in"}
+              </span>
             </button>
 
             <Link
@@ -223,22 +232,24 @@ export default function ResponsiveStudyTracker() {
           </div>
 
           <div className="flex items-center space-x-2 overflow-x-auto pb-1 md:pb-0">
-            {(["all", "available", "outlets", "quiet"] as FilterType[]).map((item) => (
-              <button
-                key={item}
-                onClick={() => setFilter(item)}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
-                  filter === item
-                    ? "bg-[#1e462b] text-white border-[#1e462b]"
-                    : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
-                }`}
-              >
-                {item === "all" && "All Spaces"}
-                {item === "available" && "Available"}
-                {item === "outlets" && "Outlets"}
-                {item === "quiet" && "Quiet"}
-              </button>
-            ))}
+            {(["all", "available", "outlets", "quiet"] as FilterType[]).map(
+              (item) => (
+                <button
+                  key={item}
+                  onClick={() => setFilter(item)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+                    filter === item
+                      ? "bg-[#1e462b] text-white border-[#1e462b]"
+                      : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  {item === "all" && "All Spaces"}
+                  {item === "available" && "Available"}
+                  {item === "outlets" && "Outlets"}
+                  {item === "quiet" && "Quiet"}
+                </button>
+              ),
+            )}
           </div>
         </div>
 
@@ -255,26 +266,66 @@ export default function ResponsiveStudyTracker() {
                 aria-label="Stylized map of SAIT main campus"
               >
                 <defs>
-                  <filter id="building-shadow" x="-20%" y="-20%" width="140%" height="150%">
-                    <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#0f2a17" floodOpacity="0.35" />
+                  <filter
+                    id="building-shadow"
+                    x="-20%"
+                    y="-20%"
+                    width="140%"
+                    height="150%"
+                  >
+                    <feDropShadow
+                      dx="0"
+                      dy="2"
+                      stdDeviation="2"
+                      floodColor="#0f2a17"
+                      floodOpacity="0.35"
+                    />
                   </filter>
                   <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#eef5ea" />
                     <stop offset="100%" stopColor="#dfeada" />
                   </linearGradient>
-                  <pattern id="grass-stripes" width="14" height="10" patternUnits="userSpaceOnUse">
+                  <pattern
+                    id="grass-stripes"
+                    width="14"
+                    height="10"
+                    patternUnits="userSpaceOnUse"
+                  >
                     <rect width="7" height="10" fill="#86c27a" />
                     <rect x="7" width="7" height="10" fill="#7ab86e" />
                   </pattern>
                 </defs>
 
-                <rect x="0" y="0" width="320" height="230" rx="12" fill="url(#ground)" />
+                <rect
+                  x="0"
+                  y="0"
+                  width="320"
+                  height="230"
+                  rx="12"
+                  fill="url(#ground)"
+                />
 
                 {/* Athletic field */}
                 <g>
                   <title>Athletic field</title>
-                  <rect x="18" y="184" width="96" height="42" rx="16" fill="#d9825f" />
-                  <rect x="24" y="189" width="84" height="32" rx="11" fill="url(#grass-stripes)" stroke="#ffffff" strokeWidth="1" />
+                  <rect
+                    x="18"
+                    y="184"
+                    width="96"
+                    height="42"
+                    rx="16"
+                    fill="#d9825f"
+                  />
+                  <rect
+                    x="24"
+                    y="189"
+                    width="84"
+                    height="32"
+                    rx="11"
+                    fill="url(#grass-stripes)"
+                    stroke="#ffffff"
+                    strokeWidth="1"
+                  />
                   <g fill="none" stroke="#ffffff" strokeWidth="1" opacity="0.8">
                     <path d="M66,189 L66,221" />
                     <circle cx="66" cy="205" r="6" />
@@ -284,25 +335,82 @@ export default function ResponsiveStudyTracker() {
                 </g>
 
                 {/* Central quad */}
-                <rect x="134" y="22" width="66" height="76" rx="8" fill="#d3e8cc" />
-                <path d="M134,22 L200,98 M200,22 L134,98" stroke="#f1f5f0" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+                <rect
+                  x="134"
+                  y="22"
+                  width="66"
+                  height="76"
+                  rx="8"
+                  fill="#d3e8cc"
+                />
+                <path
+                  d="M134,22 L200,98 M200,22 L134,98"
+                  stroke="#f1f5f0"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  opacity="0.9"
+                />
 
                 {/* Roads */}
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#b6c2cf" strokeWidth="12" />
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#f1f5f9" strokeWidth="10" />
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#ffffff" strokeWidth="1" strokeDasharray="4 4" />
+                <path
+                  d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230"
+                  stroke="#b6c2cf"
+                  strokeWidth="12"
+                />
+                <path
+                  d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230"
+                  stroke="#f1f5f9"
+                  strokeWidth="10"
+                />
+                <path
+                  d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230"
+                  stroke="#ffffff"
+                  strokeWidth="1"
+                  strokeDasharray="4 4"
+                />
 
                 {/* CTrain line */}
                 <path d="M0,12 L320,12" stroke="#94a3b8" strokeWidth="2" />
-                <path d="M0,12 L320,12" stroke="#64748b" strokeWidth="5" strokeDasharray="1.5 3" />
-                <rect x="150" y="6.5" width="36" height="11" rx="2" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-                <text x="193" y="15" fontSize="6.5" fontWeight="600" fill="#991b1b" stroke="#ffffff" strokeWidth="2" paintOrder="stroke">
+                <path
+                  d="M0,12 L320,12"
+                  stroke="#64748b"
+                  strokeWidth="5"
+                  strokeDasharray="1.5 3"
+                />
+                <rect
+                  x="150"
+                  y="6.5"
+                  width="36"
+                  height="11"
+                  rx="2"
+                  fill="#e2e8f0"
+                  stroke="#94a3b8"
+                  strokeWidth="1"
+                />
+                <text
+                  x="193"
+                  y="15"
+                  fontSize="6.5"
+                  fontWeight="600"
+                  fill="#991b1b"
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                  paintOrder="stroke"
+                >
                   SAIT Stn
                 </text>
 
                 {/* Trees */}
                 {TREES.map(([x, y]) => (
-                  <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill="#a7d3a0" stroke="#8cc084" strokeWidth="1" />
+                  <circle
+                    key={`${x}-${y}`}
+                    cx={x}
+                    cy={y}
+                    r="5"
+                    fill="#a7d3a0"
+                    stroke="#8cc084"
+                    strokeWidth="1"
+                  />
                 ))}
 
                 {/* Interactive Study Buildings */}
@@ -359,7 +467,14 @@ export default function ResponsiveStudyTracker() {
                       >
                         {spot.code}
                       </text>
-                      <circle cx={x + w} cy={y} r="8" fill={isFull ? "#e11d48" : "#059669"} stroke="#ffffff" strokeWidth="2" />
+                      <circle
+                        cx={x + w}
+                        cy={y}
+                        r="8"
+                        fill={isFull ? "#e11d48" : "#059669"}
+                        stroke="#ffffff"
+                        strokeWidth="2"
+                      />
                       <text
                         x={x + w}
                         y={y}
@@ -409,13 +524,18 @@ export default function ResponsiveStudyTracker() {
                       : "bg-emerald-100 text-emerald-800"
                   }`}
                 >
-                  {activeSpot.status === "full" ? "FULL" : `${activeSpot.availableSeats} available`}
+                  {activeSpot.status === "full"
+                    ? "FULL"
+                    : `${activeSpot.availableSeats} available`}
                 </span>
               </div>
 
-              <h3 className="text-xl font-bold text-slate-900 mt-1">{activeSpot.name}</h3>
+              <h3 className="text-xl font-bold text-slate-900 mt-1">
+                {activeSpot.name}
+              </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                {activeSpot.availableSeats} of {activeSpot.totalSeats} seats free • simulated
+                {activeSpot.availableSeats} of {activeSpot.totalSeats} seats
+                free • simulated
               </p>
 
               <div className="flex flex-wrap gap-2 mt-4">
@@ -452,7 +572,11 @@ export default function ResponsiveStudyTracker() {
                   ) : (
                     <QrCode className="w-3.5 h-3.5" />
                   )}
-                  <span>{checkedIn ? `Checked In (${activeVisit?.table})` : "QR Check-in"}</span>
+                  <span>
+                    {checkedIn
+                      ? `Checked In (${activeVisit?.table})`
+                      : "QR Check-in"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -462,7 +586,9 @@ export default function ResponsiveStudyTracker() {
           <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-base text-slate-900">On the map</h3>
-              <span className="text-xs font-medium text-slate-500">{filteredSpots.length} spaces</span>
+              <span className="text-xs font-medium text-slate-500">
+                {filteredSpots.length} spaces
+              </span>
             </div>
 
             <div className="divide-y divide-slate-100">
@@ -479,14 +605,20 @@ export default function ResponsiveStudyTracker() {
                     <div className="flex items-center space-x-3">
                       <div
                         className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-xs ${
-                          isSelected ? "bg-[#1e462b] text-white" : "bg-emerald-100/80 text-emerald-900"
+                          isSelected
+                            ? "bg-[#1e462b] text-white"
+                            : "bg-emerald-100/80 text-emerald-900"
                         }`}
                       >
                         {spot.code}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">{spot.name}</p>
-                        <p className="text-xs text-slate-400 mt-0.5">{spot.shortDesc}</p>
+                        <p className="text-sm font-semibold text-slate-900">
+                          {spot.name}
+                        </p>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          {spot.shortDesc}
+                        </p>
                       </div>
                     </div>
 
@@ -497,7 +629,9 @@ export default function ResponsiveStudyTracker() {
                           : "bg-emerald-100 text-emerald-800"
                       }`}
                     >
-                      {spot.status === "full" ? "FULL" : `${spot.availableSeats} available`}
+                      {spot.status === "full"
+                        ? "FULL"
+                        : `${spot.availableSeats} available`}
                     </span>
                   </button>
                 );
@@ -513,8 +647,12 @@ export default function ResponsiveStudyTracker() {
           onClick={() => setActiveTab("explore")}
           className="flex flex-col items-center space-y-1"
         >
-          <div className={`w-10 h-1.5 rounded-full ${activeTab === "explore" ? "bg-emerald-300" : "bg-slate-200"}`} />
-          <span className={`text-[11px] font-semibold ${activeTab === "explore" ? "text-slate-900" : "text-slate-400"}`}>
+          <div
+            className={`w-10 h-1.5 rounded-full ${activeTab === "explore" ? "bg-emerald-300" : "bg-slate-200"}`}
+          />
+          <span
+            className={`text-[11px] font-semibold ${activeTab === "explore" ? "text-slate-900" : "text-slate-400"}`}
+          >
             Explore
           </span>
         </button>
@@ -523,8 +661,12 @@ export default function ResponsiveStudyTracker() {
           onClick={() => router.push("/scan")}
           className="flex flex-col items-center space-y-1"
         >
-          <div className={`w-10 h-1.5 rounded-full ${checkedIn ? "bg-emerald-500" : "bg-slate-200"}`} />
-          <span className={`text-[11px] font-semibold ${checkedIn ? "text-emerald-700" : "text-slate-400"}`}>
+          <div
+            className={`w-10 h-1.5 rounded-full ${checkedIn ? "bg-emerald-500" : "bg-slate-200"}`}
+          />
+          <span
+            className={`text-[11px] font-semibold ${checkedIn ? "text-emerald-700" : "text-slate-400"}`}
+          >
             {checkedIn ? "Checked In" : "QR Scan"}
           </span>
         </button>
