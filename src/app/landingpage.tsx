@@ -12,6 +12,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { SPOTS } from "./spotsData";
+import { useAuth } from "./authentication/AuthContext";
 
 
 type FilterType = "all" | "available" | "outlets" | "quiet";
@@ -116,32 +117,22 @@ const DIRECTIONS_BY_SPOT: Record<string, {
 
 export default function ResponsiveStudyTracker() {
   const router = useRouter();
+  const { user } = useAuth();
   const [filter, setFilter] = useState<FilterType>("all");
   const [selectedId, setSelectedId] = useState<string>("stan-grad");
   const [activeTab, setActiveTab] = useState<"explore" | "directions" | "checkin">("explore");
 
-  // Synced states from localStorage
+  // Active check-in state stays synced with the QR check-in page.
   const [activeVisit, setActiveVisit] = useState<{ table: string; endsAt: number } | null>(null);
-  const [studentName, setStudentName] = useState<string | null>(null);
 
   useEffect(() => {
     function syncState() {
-      // 1. Check active QR check-in from ScanPage
       const savedVisit = localStorage.getItem("study-tracker-camera-demo");
       if (savedVisit) {
         const parsed = JSON.parse(savedVisit);
         setActiveVisit(parsed.endsAt > Date.now() ? parsed : null);
       } else {
         setActiveVisit(null);
-      }
-
-      // 2. Check logged-in student from LoginPage
-      const savedStudent = localStorage.getItem("loggedInStudent");
-      if (savedStudent) {
-        const parsedStudent = JSON.parse(savedStudent);
-        setStudentName(parsedStudent.name);
-      } else {
-        setStudentName(null);
       }
     }
 
@@ -237,13 +228,13 @@ export default function ResponsiveStudyTracker() {
               <span>Settings</span>
             </Link>
 
-            {studentName ? (
+            {user ? (
               <Link
                 href="/profile"
                 className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1e462b] text-white hover:bg-[#163520] flex items-center space-x-1.5 transition"
               >
                 <User className="w-3.5 h-3.5" />
-                <span>{studentName}</span>
+                <span>{user.name}</span>
               </Link>
             ) : (
               <Link
@@ -266,10 +257,10 @@ export default function ResponsiveStudyTracker() {
               <Settings className="w-5 h-5" />
             </Link>
             <Link
-              href={studentName ? "/profile" : "/login"}
+              href={user ? "/profile" : "/login"}
               className="px-3 py-1.5 rounded-lg bg-[#1e462b] text-white text-xs font-semibold"
             >
-              {studentName ? "Profile" : "Login"}
+              {user ? "Profile" : "Login"}
             </Link>
           </div>
         </div>
@@ -670,12 +661,12 @@ export default function ResponsiveStudyTracker() {
         </button>
 
         <button
-          onClick={() => router.push(studentName ? "/profile" : "/login")}
+          onClick={() => router.push(user ? "/profile" : "/login")}
           className="flex flex-col items-center space-y-1"
         >
           <div className="w-10 h-1.5 rounded-full bg-slate-200" />
           <span className="text-[11px] font-semibold text-slate-400">
-            {studentName ? "Profile" : "Login"}
+            {user ? "Profile" : "Login"}
           </span>
         </button>
       </nav>
