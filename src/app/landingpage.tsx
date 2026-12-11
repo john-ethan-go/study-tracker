@@ -25,16 +25,16 @@ interface TransitStop {
 }
 
 const TRANSIT_STOPS: TransitStop[] = [
-  { id: "train-sait", type: "train", name: "SAIT CTrain station", x: 168, y: 12 },
-  { id: "bus-west", type: "bus", name: "Bus stop (west)", x: 30, y: 108 },
-  { id: "bus-south", type: "bus", name: "Bus stop (south)", x: 124, y: 150 },
-  { id: "bus-north-east", type: "bus", name: "Bus stop (north-east)", x: 207, y: 75 },
-  { id: "bus-east", type: "bus", name: "Bus stop (east)", x: 250, y: 108 },
+  { id: "train-sait", type: "train", name: "SAIT/AUArts/Jubilee CTrain station", x: 118, y: 225 },
+  { id: "bus-west", type: "bus", name: "Bus stop (14 Street NW)", x: 30, y: 102 },
+  { id: "bus-south", type: "bus", name: "Bus stop (16 Avenue NW)", x: 205, y: 27 },
+  { id: "bus-north-east", type: "bus", name: "Bus stop (east campus)", x: 306, y: 208 },
+  { id: "bus-east", type: "bus", name: "Bus stop (south-east campus)", x: 307, y: 224 },
 ];
 
 function TransitMarker({ stop }: { stop: TransitStop }) {
   const { x, y } = stop;
-  const color = stop.type === "train" ? "#dc2626" : "#2563eb";
+  const color = stop.type === "train" ? "#0879ad" : "#2563eb";
   return (
     <g>
       <title>{stop.name}</title>
@@ -63,54 +63,29 @@ const DIRECTIONS_BY_SPOT: Record<string, {
   steps: string[];
 }> = {
   "stan-grad": {
-    path: "M168 18 L168 108 L124 108 L124 112 L168 112",
-    end: { x: 168, y: 112 },
-    minutes: 6,
-    steps: [
-      "Leave the SAIT CTrain station and follow the path south to the central road.",
-      "Turn west at the crossing, then follow the south campus path toward Stan Grad Centre.",
-      "Enter the library study area from the north side of the building.",
-    ],
+    path: "M118 225 L137 207 L151 187 L168 177 L168 157 L183 145 L183 124",
+    end: { x: 183, y: 124 }, minutes: 6,
+    steps: ["From the CTrain station, follow the signed campus path north-east toward Heritage Hall.", "Continue north along the central pedestrian route to Stan Grad Centre.", "Enter the Stan Grad study area from the south side."],
   },
   aldred: {
-    path: "M168 18 L168 108 L118 108 L118 77 L115 77",
-    end: { x: 115, y: 77 },
-    minutes: 7,
-    steps: [
-      "Walk south from the station to the central campus road.",
-      "Turn west at the crossing and continue to Aldred Centre.",
-      "The entrance is on the east side of the building.",
-    ],
+    path: "M118 225 L137 207 L151 187 L168 177 L168 155 L183 143 L183 112 L183 82 L193 75",
+    end: { x: 193, y: 75 }, minutes: 8,
+    steps: ["Follow the path north-east from the CTrain station toward the centre of campus.", "Continue north past Stan Grad Centre toward Aldred Centre.", "Use the south entrance to reach the study area."],
   },
   "senator-burns": {
-    path: "M168 18 L168 108 L112 108 L112 150 L110 150",
-    end: { x: 110, y: 150 },
-    minutes: 8,
-    steps: [
-      "Walk south from the station to the central campus road.",
-      "Turn west and follow the path to the south-west campus crossing.",
-      "Continue south to the Senator Burns Building entrance.",
-    ],
+    path: "M118 225 L137 207 L151 187 L168 177 L198 177 L220 177 L235 190",
+    end: { x: 235, y: 190 }, minutes: 8,
+    steps: ["Follow the path north-east from the CTrain station to the central campus walkway.", "Turn east and continue toward the Senator Burns Building.", "Enter from the west-side campus path."],
   },
   "johnson-cobbe": {
-    path: "M168 18 L168 108 L212 108 L212 172 L215 172",
-    end: { x: 215, y: 172 },
-    minutes: 7,
-    steps: [
-      "Walk south from the station to the central campus road.",
-      "Turn east and follow the path to the south-east crossing.",
-      "Continue a short distance south to the Johnson-Cobbe entrance.",
-    ],
+    path: "M118 225 L137 207 L151 187 L168 177 L168 155 L152 144 L126 144 L126 130",
+    end: { x: 126, y: 130 }, minutes: 7,
+    steps: ["Follow the central campus path north-east from the CTrain station.", "Turn west at the Stan Grad approach and continue toward Johnson-Cobbe.", "Enter from the south-side pedestrian path."],
   },
   "john-ware": {
-    path: "M168 18 L168 32 L250 32 L250 40",
-    end: { x: 250, y: 40 },
-    minutes: 5,
-    steps: [
-      "Leave the station heading south-east toward the north campus path.",
-      "Follow the path east, then turn south at John Ware.",
-      "Enter at the north side of the building.",
-    ],
+    path: "M118 225 L137 207 L151 187 L168 177 L198 177 L198 153 L211 140 L211 119",
+    end: { x: 211, y: 119 }, minutes: 7,
+    steps: ["Follow the central campus path north-east from the CTrain station.", "Turn east along the path beyond Stan Grad Centre.", "Continue north to the John Ware Building entrance."],
   },
 };
 
@@ -315,10 +290,10 @@ export default function ResponsiveStudyTracker() {
             {/* Interactive Campus Map */}
             <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm">
               <svg
-                viewBox="0 0 320 230"
-                className="w-full h-auto max-h-[340px] mx-auto"
+                viewBox="0 0 320 360"
+                className="w-full h-auto max-h-[480px] mx-auto"
                 role="group"
-                aria-label="Stylized map of SAIT main campus"
+                aria-label="Simplified north-up map of SAIT Main Campus"
               >
                 <defs>
                   <filter id="building-shadow" x="-20%" y="-20%" width="140%" height="150%">
@@ -334,64 +309,65 @@ export default function ResponsiveStudyTracker() {
                   </pattern>
                 </defs>
 
-                <rect x="0" y="0" width="320" height="230" rx="12" fill="url(#ground)" />
+                <rect x="0" y="0" width="320" height="360" rx="12" fill="#eef4ed" />
+                <text x="10" y="17" fontSize="6" fontWeight="700" fill="#334155">16 AVENUE NW</text>
+                <text x="8" y="170" fontSize="6" fontWeight="700" fill="#334155" transform="rotate(-90 8 170)">14 STREET NW</text>
+                <text x="43" y="158" fontSize="5.5" fontWeight="700" fill="#334155">14 AVENUE NW</text>
+                <text x="164" y="19" fontSize="5.5" fontWeight="700" fill="#334155" transform="rotate(90 164 19)">12 STREET NW</text>
 
-                {/* Athletic field */}
-                <g>
-                  <title>Athletic field</title>
-                  <rect x="18" y="184" width="96" height="42" rx="16" fill="#d9825f" />
-                  <rect x="24" y="189" width="84" height="32" rx="11" fill="url(#grass-stripes)" stroke="#ffffff" strokeWidth="1" />
-                  <g fill="none" stroke="#ffffff" strokeWidth="1" opacity="0.8">
-                    <path d="M66,189 L66,221" />
-                    <circle cx="66" cy="205" r="6" />
-                    <rect x="24" y="199" width="8" height="12" />
-                    <rect x="100" y="199" width="8" height="12" />
-                  </g>
+                {/* Main north-up roads, simplified from the SAIT campus directory. */}
+                <g fill="none" stroke="#78828a" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 27 H308" /><path d="M24 30 V157" /><path d="M160 28 V97" />
+                  <path d="M24 151 H154" /><path d="M73 44 H127" /><path d="M287 27 V157" />
+                  <path d="M245 82 H286 V97 H306" /><path d="M278 106 V160 Q278 170 291 177 V219 Q291 246 266 259" />
+                  <path d="M125 218 L148 242 L177 271 L213 321" />
+                </g>
+                <g fill="none" stroke="#ffffff" strokeWidth="1.2" strokeDasharray="5 5" opacity="0.8">
+                  <path d="M12 27 H308" /><path d="M24 30 V157" /><path d="M160 28 V97" />
+                  <path d="M24 151 H154" /><path d="M125 218 L148 242 L177 271 L213 321" />
                 </g>
 
-                {/* Central quad */}
-                <rect x="134" y="22" width="66" height="76" rx="8" fill="#d3e8cc" />
-                <path d="M134,22 L200,98 M200,22 L134,98" stroke="#f1f5f0" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+                {/* Pedestrian connections through the central campus. */}
+                <g fill="none" stroke="#d2d8d3" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M118 225 L137 207 L151 187 L168 177 L168 155 L183 143 L183 118 L183 82" />
+                  <path d="M168 177 H198 V153 L211 140 V119" /><path d="M168 177 H220 L235 190" />
+                  <path d="M168 155 L152 144 H126 V130" /><path d="M183 82 H217 V98" />
+                </g>
+                <g fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M118 225 L137 207 L151 187 L168 177 L168 155 L183 143 L183 118 L183 82" />
+                  <path d="M168 177 H198 V153 L211 140 V119" /><path d="M168 177 H220 L235 190" />
+                  <path d="M168 155 L152 144 H126 V130" /><path d="M183 82 H217 V98" />
+                </g>
 
-                {/* Roads */}
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#b6c2cf" strokeWidth="12" />
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#f1f5f9" strokeWidth="10" />
-                <path d="M0,108 L320,108 M124,0 L124,230 M207,0 L207,230" stroke="#ffffff" strokeWidth="1" strokeDasharray="4 4" />
+                {/* Context buildings around the study destinations. */}
+                <g fill="#73c9c5" stroke="#ffffff" strokeWidth="1.5">
+                  <path d="M67 42 H129 V96 H126 V111 H105 V99 H67 Z"><title>Thomas Riley Building</title></path>
+                  <path d="M39 112 H76 V140 H44 L39 134 Z"><title>Clayton Carroll Automotive Centre</title></path>
+                  <path d="M169 179 H211 V214 H169 Z"><title>Heritage Hall</title></path>
+                  <path d="M246 36 H286 V73 H267 V82 H246 Z"><title>E.H. Crandell Building</title></path>
+                  <path d="M29 60 H47 V84 H29 Z"><title>Green Building Technologies Centre</title></path>
+                </g>
+                <g fill="#f1d84a" stroke="#ffffff" strokeWidth="1.5">
+                  <path d="M224 76 H242 V99 H224 Z"><title>Begin Tower Residence</title></path>
+                  <path d="M261 101 H281 V138 H261 Z"><title>East Hall Residence</title></path>
+                </g>
+                <g fontSize="5.5" fontWeight="700" fill="#287a79" pointerEvents="none">
+                  <text x="83" y="72">T</text><text x="50" y="129">B</text><text x="185" y="200">A</text>
+                  <text x="261" y="58">G</text><text x="231" y="90">H</text><text x="268" y="123">D</text><text x="34" y="75">L</text>
+                </g>
 
-                {/* CTrain line */}
-                <path d="M0,12 L320,12" stroke="#94a3b8" strokeWidth="2" />
-                <path d="M0,12 L320,12" stroke="#64748b" strokeWidth="5" strokeDasharray="1.5 3" />
-                <rect x="150" y="6.5" width="36" height="11" rx="2" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1" />
-                <text x="193" y="15" fontSize="6.5" fontWeight="600" fill="#991b1b" stroke="#ffffff" strokeWidth="2" paintOrder="stroke">
-                  SAIT Stn
-                </text>
+                {/* The CTrain station is on the south-west side of campus. */}
+                <path d="M91 195 L126 229 L166 268 L211 326" fill="none" stroke="#1884b7" strokeWidth="5" strokeLinecap="round" />
+                <text x="146" y="250" fontSize="5.5" fontWeight="700" fill="#ffffff" transform="rotate(43 146 250)">CTrain</text>
+                <text x="295" y="17" fontSize="7" fontWeight="800" fill="#334155">N</text>
+                <path d="M298 21 L298 32 M295 25 L298 21 L301 25" fill="none" stroke="#334155" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
 
                 {activeTab === "directions" && (
-                  <path
-                    d={activeRoute.path}
-                    fill="none"
-                    stroke="#ffffff"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <>
+                    <path d={activeRoute.path} fill="none" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d={activeRoute.path} fill="none" stroke="#2563eb" strokeWidth="3" strokeDasharray="5 3" strokeLinecap="round" strokeLinejoin="round" />
+                  </>
                 )}
-                {activeTab === "directions" && (
-                  <path
-                    d={activeRoute.path}
-                    fill="none"
-                    stroke="#2563eb"
-                    strokeWidth="2.5"
-                    strokeDasharray="4 3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                )}
-
-                {/* Trees */}
-                {TREES.map(([x, y]) => (
-                  <circle key={`${x}-${y}`} cx={x} cy={y} r="5" fill="#a7d3a0" stroke="#8cc084" strokeWidth="1" />
-                ))}
 
                 {/* Interactive Study Buildings */}
                 {SPOTS.map((spot) => {
@@ -480,9 +456,9 @@ export default function ResponsiveStudyTracker() {
 
                 {activeTab === "directions" && (
                   <g pointerEvents="none">
-                    <circle cx="168" cy="18" r="4" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
+                    <circle cx="118" cy="225" r="5" fill="#2563eb" stroke="#ffffff" strokeWidth="2" />
                     <circle cx={activeRoute.end.x} cy={activeRoute.end.y} r="5" fill="#f97316" stroke="#ffffff" strokeWidth="2" />
-                    <title>Demo walking route from SAIT CTrain Station to {activeSpot.label}</title>
+                    <title>Illustrative route from SAIT/AUArts/Jubilee CTrain Station to {activeSpot.label}</title>
                   </g>
                 )}
 
