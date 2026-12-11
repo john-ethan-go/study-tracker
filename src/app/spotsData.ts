@@ -28,7 +28,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: true,
     isQuiet: true,
     status: "available",
-    coords: { x: 135, y: 115, w: 65, h: 65 },
+    coords: { x: 156, y: 113, w: 58, h: 68 },
   },
   {
     id: "aldred",
@@ -43,7 +43,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: false,
     isQuiet: false,
     status: "available",
-    coords: { x: 55, y: 55, w: 60, h: 45 },
+    coords: { x: 171, y: 35, w: 51, h: 46 },
   },
   {
     id: "senator-burns",
@@ -58,7 +58,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: true,
     isQuiet: false,
     status: "available",
-    coords: { x: 55, y: 130, w: 55, h: 40 },
+    coords: { x: 225, y: 162, w: 54, h: 55 },
   },
   {
     id: "johnson-cobbe",
@@ -73,7 +73,7 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: true,
     isQuiet: false,
     status: "full",
-    coords: { x: 215, y: 145, w: 55, h: 55 },
+    coords: { x: 101, y: 107, w: 47, h: 31 },
   },
   {
     id: "john-ware",
@@ -88,6 +88,6 @@ export const SPOTS: StudySpot[] = [
     hasOutlets: false,
     isQuiet: false,
     status: "available",
-    coords: { x: 220, y: 40, w: 60, h: 45 },
+    coords: { x: 198, y: 94, w: 47, h: 51 },
   },
 ];
