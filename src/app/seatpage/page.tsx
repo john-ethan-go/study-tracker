@@ -145,8 +145,6 @@ export default function SeatPage() {
     setNotice("Your demo reservation has been cancelled.");
   }
 
-  const seats = SEAT_INFO.map((seat) => seat.id);
-
   return (
     <main className="min-h-screen bg-[#f5f8f3] p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
@@ -201,7 +199,7 @@ export default function SeatPage() {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-gray-900">Select a seat</h2>
-                <p className="mt-1 text-xs text-gray-500">Illustrative main-floor zones with demo seat availability.</p>
+                <p className="mt-1 text-xs text-gray-500">{spot.id === "stan-grad" ? "Illustrative main-floor zones with demo seat availability." : "Demo seat availability. Detailed floor zones are shown for Stan Grad Centre only."}</p>
               </div>
               <div className="flex gap-3 text-xs text-gray-600">
                 <span className="inline-flex items-center gap-1"><Plug className="h-3.5 w-3.5 text-amber-600" /> Outlet</span>
@@ -209,52 +207,72 @@ export default function SeatPage() {
               </div>
             </div>
             <div className="space-y-4">
-              {WINGS.map((wing) => {
-                const wingSeats = SEAT_INFO.filter((seat) => seat.wing === wing);
-                return (
-                  <section key={wing} className="rounded-xl border border-slate-200 bg-white p-4">
-                    <div className="mb-3 flex items-start gap-2">
-                      <Compass className="mt-0.5 h-4 w-4 shrink-0 text-green-800" />
-                      <div>
-                        <h3 className="text-sm font-bold text-gray-900">{wing}</h3>
-                        <p className="text-xs text-gray-500">{wingSeats[0]?.subtitle}</p>
+              {spot.id === "stan-grad" ? (
+                WINGS.map((wing) => {
+                  const wingSeats = SEAT_INFO.filter((seat) => seat.wing === wing);
+                  return (
+                    <section key={wing} className="rounded-xl border border-slate-200 bg-white p-4">
+                      <div className="mb-3 flex items-start gap-2">
+                        <Compass className="mt-0.5 h-4 w-4 shrink-0 text-green-800" />
+                        <div>
+                          <h3 className="text-sm font-bold text-gray-900">{wing}</h3>
+                          <p className="text-xs text-gray-500">{wingSeats[0]?.subtitle}</p>
+                        </div>
                       </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      {wingSeats.map((seat) => {
-                        const seatId = seat.id;
-                        const isOccupied = OCCUPIED_SEATS.has(seatId);
-                        const isMine = myBooking?.spotId === spot.id && myBooking.seatId === seatId;
-                        const isReserved = reservedSeatIds.has(seatId);
-                        const isUnavailable = isOccupied || isReserved;
-                        const isSelected = selectedSeat === seatId;
-                        const label = isOccupied ? "Occupied" : isMine ? "Your reservation" : isReserved ? "Reserved" : "Available";
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        {wingSeats.map((seat) => {
+                          const seatId = seat.id;
+                          const isOccupied = OCCUPIED_SEATS.has(seatId);
+                          const isMine = myBooking?.spotId === spot.id && myBooking.seatId === seatId;
+                          const isReserved = reservedSeatIds.has(seatId);
+                          const isUnavailable = isOccupied || isReserved;
+                          const isSelected = selectedSeat === seatId;
+                          const label = isOccupied ? "Occupied" : isMine ? "Your reservation" : isReserved ? "Reserved" : "Available";
 
-                        return (
-                          <button
-                            key={seatId}
-                            type="button"
-                            aria-pressed={isSelected || isMine}
-                            disabled={isUnavailable || isLoading}
-                            onClick={() => { setSelectedSeat(seatId); setNotice(""); }}
-                            className={`rounded-xl border p-3 text-left transition ${isMine ? "border-blue-600 bg-blue-100 text-blue-900" : isOccupied ? "cursor-not-allowed border-red-200 bg-red-100 text-red-700" : isReserved ? "cursor-not-allowed border-amber-200 bg-amber-100 text-amber-900" : isSelected ? "border-blue-600 bg-blue-100 text-blue-900" : "border-green-200 bg-green-100 text-green-900 hover:bg-green-200"}`}
-                          >
-                            <span className="flex items-center justify-between gap-1">
-                              <span className="font-semibold">{seat.label}</span>
-                              <span className="flex items-center gap-1">
-                                {seat.hasOutlet && <Plug className="h-3.5 w-3.5" aria-label="Power outlet" />}
-                                {seat.isQuiet && <VolumeX className="h-3.5 w-3.5" aria-label="Quiet area" />}
+                          return (
+                            <button key={seatId} type="button" aria-pressed={isSelected || isMine} disabled={isUnavailable || isLoading}
+                              onClick={() => { setSelectedSeat(seatId); setNotice(""); }}
+                              className={`rounded-xl border p-3 text-left transition ${isMine ? "border-blue-600 bg-blue-100 text-blue-900" : isOccupied ? "cursor-not-allowed border-red-200 bg-red-100 text-red-700" : isReserved ? "cursor-not-allowed border-amber-200 bg-amber-100 text-amber-900" : isSelected ? "border-blue-600 bg-blue-100 text-blue-900" : "border-green-200 bg-green-100 text-green-900 hover:bg-green-200"}`}>
+                              <span className="flex items-center justify-between gap-1">
+                                <span className="font-semibold">{seat.label}</span>
+                                <span className="flex items-center gap-1">
+                                  {seat.hasOutlet && <Plug className="h-3.5 w-3.5" aria-label="Power outlet" />}
+                                  {seat.isQuiet && <VolumeX className="h-3.5 w-3.5" aria-label="Quiet area" />}
+                                </span>
                               </span>
-                            </span>
-                            <span className="mt-1 block text-xs font-medium opacity-80">{seat.seatType}</span>
-                            <span className="mt-1 block text-xs font-medium opacity-80">{label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                );
-              })}
+                              <span className="mt-1 block text-xs font-medium opacity-80">{seat.seatType}</span>
+                              <span className="mt-1 block text-xs font-medium opacity-80">{label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })
+              ) : (
+                <section className="rounded-xl border border-slate-200 bg-white p-4">
+                  <h3 className="mb-3 text-sm font-bold text-gray-900">{spot.building} · {spot.name}</h3>
+                  <div className="grid grid-cols-3 gap-4 sm:grid-cols-4">
+                    {SEAT_INFO.map((seat) => {
+                      const seatId = seat.id;
+                      const isOccupied = OCCUPIED_SEATS.has(seatId);
+                      const isMine = myBooking?.spotId === spot.id && myBooking.seatId === seatId;
+                      const isReserved = reservedSeatIds.has(seatId);
+                      const isUnavailable = isOccupied || isReserved;
+                      const isSelected = selectedSeat === seatId;
+                      const label = isOccupied ? "Occupied" : isMine ? "Your reservation" : isReserved ? "Reserved" : "Available";
+                      return (
+                        <button key={seatId} type="button" aria-pressed={isSelected || isMine} disabled={isUnavailable || isLoading}
+                          onClick={() => { setSelectedSeat(seatId); setNotice(""); }}
+                          className={`rounded-xl border p-4 text-left font-semibold transition ${isMine ? "border-blue-600 bg-blue-100 text-blue-900" : isOccupied ? "cursor-not-allowed border-red-200 bg-red-100 text-red-700" : isReserved ? "cursor-not-allowed border-amber-200 bg-amber-100 text-amber-900" : isSelected ? "border-blue-600 bg-blue-100 text-blue-900" : "border-green-200 bg-green-100 text-green-900 hover:bg-green-200"}`}>
+                          <span className="block">Seat {seatId}</span>
+                          <span className="mt-1 block text-xs font-medium opacity-80">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
             </div>
           </div>
 
@@ -262,7 +280,7 @@ export default function SeatPage() {
             <div className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Reserve seat {selectedSeat}</h3>
+                  <h3 className="text-lg font-bold text-gray-900">Reserve {seatLabel(selectedSeat)}</h3>
                   <p className="mt-1 text-sm text-gray-500">Choose how long you plan to study.</p>
                 </div>
                 <label className="text-sm font-medium text-gray-700">
