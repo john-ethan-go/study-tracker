@@ -15,14 +15,14 @@ export const TEST_STUDENTS: (User & { password: string })[] = [
   {
     name: 'Test Student',
     email: 'Test.student@edu.sait.ca',
-    password: '1234',
+    password: '12345678',
     studentId: '000914821',
     program: 'Software Development',
   },
   {
     name: 'Test Student1',
     email: 'Test.student1@edu.sait.ca',
-    password: '1234',
+    password: '12345678',
     studentId: '000842190',
     program: 'Interactive Design',
   },
