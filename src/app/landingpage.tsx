@@ -420,7 +420,7 @@ export default function ResponsiveStudyTracker() {
                 <g fill="none" stroke="#78828a" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 27 H308" /><path d="M24 30 V157" /><path d="M160 28 V97" />
                   <path d="M24 151 H154" /><path d="M73 44 H127" /><path d="M287 27 V157" />
-                  <path d="M245 82 H286 V97 H306" /><path d="M278 106 V160 Q278 170 291 177 V219 Q291 246 266 259" />
+                  <path d="M245 82 H286 V97 H306" /><path d="M294 106 V160 Q294 170 307 177 V219 Q307 246 282 259" />
                   <path d="M125 218 L148 242 L177 271 L213 321" />
                 </g>
                 <g fill="none" stroke="#ffffff" strokeWidth="1.2" strokeDasharray="5 5" opacity="0.8">
